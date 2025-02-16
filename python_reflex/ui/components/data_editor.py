@@ -13,7 +13,7 @@ class Algorithms(Enum):
 
 
 class DataEditorState(rx.State):
-    nof_agents: int = 3
+    nof_agents: int = 4
     combinations: list[list[str]]
     form_data: dict
     characteristic_function: dict[tuple[Agent, ...], float]
@@ -65,7 +65,6 @@ class DataEditorState(rx.State):
         context = ComputeContext()
         context.start(UtilityService.generate_agents(self.nof_agents), characteristic_function, self.algorithm)
 
-
     def handle_close_dialog(self):
         self.is_error = False
 
@@ -79,6 +78,10 @@ class DataEditorState(rx.State):
             self.error = {"title": "Nepovolený algoritmus",
                           "description": "Bol zvolený nepovolený algoritmus. Prosím zmeňte svoj výber pred pokračovaním."}
             return
+
+    @rx.event
+    def on_load(self):
+        self.generate_combinations()
 
 
 def data_editor() -> rx.Component:
@@ -100,14 +103,15 @@ def data_editor() -> rx.Component:
             rx.hstack(
                 rx.text("Požadovaný počet agentov:"),
                 rx.input(
-                    default_value=str(DataEditorState.nof_agents),  # TODO: correct handling
-                    type="number",
-                    on_change=DataEditorState.handle_change_nof_agents
+                    accept="int",
+                    on_change=DataEditorState.handle_change_nof_agents,
+                    default_value="4"
                 ),
                 rx.radio(
                     ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
                     on_change=DataEditorState.handle_change_algorithm,
-                    direction="row"
+                    direction="column",
+                    default_value="Dynamic Programming (DP)"
                 )
             ),
             rx.form(
@@ -142,4 +146,5 @@ def data_editor() -> rx.Component:
             ),
             spacing="6"
         ),
+        on_mount=DataEditorState.on_load,
     )
