@@ -35,3 +35,12 @@ class UtilityService:
         print("> UtilityService: Characteristic function: ", characteristic_function)
         return characteristic_function
 
+    @staticmethod
+    def generate_integer_partitions(integer: int) -> list[list[int]]:
+        if integer == 0:
+            yield []
+            return
+        for head in range(1, integer + 1):
+            for tail in UtilityService.generate_integer_partitions(integer - head):
+                yield [head] + tail
+
