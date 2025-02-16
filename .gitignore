@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+assets/external/
+*.db
+.web
+
+.venv/
+.idea/
+.vscode/
+.code/
+

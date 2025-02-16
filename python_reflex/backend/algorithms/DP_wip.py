@@ -1,0 +1,55 @@
+from itertools import combinations
+
+from python_reflex.backend.ComputeContext import Algorithm
+from ..types.Agent import Agent
+
+
+class DP(Algorithm):
+    def run(self) -> tuple[float, set[frozenset[Agent]]]:
+        nof_agents = len(self.agents)
+
+        f: dict[frozenset[Agent], float] = {}
+        t: dict[frozenset[Agent], set[frozenset[Agent]]] = {}
+
+        for agent in self.agents:
+            coalition = frozenset([agent])
+            value = self.v(coalition)
+            f[coalition] = value
+            t[coalition] = {coalition}
+
+        for coalition_size in range(2, nof_agents + 1):
+            for coalition in (frozenset(combo) for combo in combinations(self.agents, coalition_size)):
+                tmp_best_value = self.v(coalition)
+                tmp_best_coalition_structure = {coalition}
+
+                for subset_size in range(1, coalition_size):
+                    for coalition_subset in combinations(coalition, subset_size):
+                        coalition_subset = frozenset(coalition_subset)
+                        complement_subset = coalition - coalition_subset
+
+                        coalition_subset_value = f[coalition_subset]
+                        complement_subset_value = f[complement_subset]
+                        new_coalition_structure_value = coalition_subset_value + complement_subset_value
+
+                        if new_coalition_structure_value > tmp_best_value:
+                            tmp_best_value = new_coalition_structure_value
+                            tmp_best_coalition_structure = {coalition_subset, complement_subset}
+
+                f[coalition] = tmp_best_value
+                t[coalition] = tmp_best_coalition_structure
+
+        # reconstruction
+        optimal_coalition_structure = {self.agents}
+        while True:
+            was_updated = False
+            for coalition in list(optimal_coalition_structure):
+                if t[coalition] == {coalition}:
+                    continue
+                optimal_coalition_structure.remove(coalition)
+                optimal_coalition_structure.update(t[coalition])
+                was_updated = True
+
+            if not was_updated:
+                break
+
+        return f[self.agents], optimal_coalition_structure
