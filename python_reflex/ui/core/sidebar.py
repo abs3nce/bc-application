@@ -46,10 +46,10 @@ def sidebar() -> rx.Component:
             rx.vstack(
                 rx.hstack(
                     rx.image(
-                        src="logo.png",
+                        src="vut_logo.jpg",
                         width="2.25em",
                         height="auto",
-                        border_radius="0%",
+                        border_radius="25%",
                     ),
                     rx.heading(
                         "Koalice", size="7", weight="bold"
