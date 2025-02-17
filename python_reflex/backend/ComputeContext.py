@@ -4,8 +4,8 @@ from .types.Agent import Agent
 
 from .types.Algorithm import Algorithm
 
-from .algorithms.DP_wip import DP
-from .algorithms.IP_wip import IP
+from .algorithms.DP import DP
+from .algorithms.IP import IP
 
 
 class ComputeContext:
