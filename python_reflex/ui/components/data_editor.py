@@ -139,7 +139,7 @@ def data_editor() -> rx.Component:
                             ),
                         ),
                     ),
-                    rx.button("Confirm values", type="submit"),
+                    rx.button("Potvrdiť hodnoty", type="submit"),
                     spacing="6"
                 ),
                 on_submit=DataEditorState.handle_form_submit,
