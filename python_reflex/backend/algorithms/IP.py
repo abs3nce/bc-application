@@ -6,7 +6,7 @@ from typing import Optional
 
 from python_reflex.backend.ComputeContext import Algorithm
 from ..UtilityService import UtilityService
-from ..types.Agent import Agent
+from ..classes.Agent import Agent
 
 
 class IP(Algorithm):

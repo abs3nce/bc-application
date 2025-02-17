@@ -1,7 +1,7 @@
 import string
 from itertools import combinations
 
-from python_reflex.backend.types.Agent import Agent
+from python_reflex.backend.classes.Agent import Agent
 
 
 class UtilityService:

@@ -4,7 +4,7 @@ from enum import Enum
 
 from python_reflex.backend.ComputeContext import ComputeContext
 from python_reflex.backend.UtilityService import UtilityService
-from python_reflex.backend.types.Agent import Agent
+from python_reflex.backend.classes.Agent import Agent
 
 
 class Algorithms(Enum):

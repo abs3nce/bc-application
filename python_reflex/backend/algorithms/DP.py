@@ -1,7 +1,7 @@
 from itertools import combinations
 
 from python_reflex.backend.ComputeContext import Algorithm
-from ..types.Agent import Agent
+from ..classes.Agent import Agent
 
 
 class DP(Algorithm):

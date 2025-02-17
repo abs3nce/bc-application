@@ -1,8 +1,8 @@
 from typing import Literal
 
-from .types.Agent import Agent
+from .classes.Agent import Agent
 
-from .types.Algorithm import Algorithm
+from .classes.Algorithm import Algorithm
 
 from .algorithms.DP import DP
 from .algorithms.IP import IP
