@@ -14,11 +14,15 @@ def default_layout(page_content: rx.Component, *args, **kwargs) -> rx.Component:
                 page_content,
                 width="100%",
                 height="100vh",
-                overflow_y="scroll"
+                overflow_y="scroll",
+                justify="center",
+                padding="24px"
             ),
             width="100%",
             height="100%",
-            overflow="hidden"
+            overflow="hidden",
+            justify="between",
+            spacing="0"
         ),
         # rx.color_mode.button(position="top-right"),
         width="100%",
