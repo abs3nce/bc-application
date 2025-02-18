@@ -44,7 +44,7 @@ def sidebar() -> rx.Component:
             rx.vstack(
                 rx.hstack(
                     rx.image(
-                        src="vut_logo.jpg",
+                        src="/vut_logo.jpg",
                         width="2.25em",
                         height="auto",
                         border_radius="25%",
