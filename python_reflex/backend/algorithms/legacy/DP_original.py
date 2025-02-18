@@ -14,36 +14,51 @@ class Agent:
 def v(coalition: FrozenSet[Agent]) -> float:
     if len(coalition) == 0:
         return 0
+    # if coalition == {a}:
+    #     return 30
+    # elif coalition == {b}:
+    #     return 40
+    # elif coalition == {c}:
+    #     return 25
+    # elif coalition == {d}:
+    #     return 45
+    # elif coalition == {a, b}:
+    #     return 50
+    # elif coalition == {a, c}:
+    #     return 60
+    # elif coalition == {a, d}:
+    #     return 80
+    # elif coalition == {b, c}:
+    #     return 55
+    # elif coalition == {b, d}:
+    #     return 70
+    # elif coalition == {c, d}:
+    #     return 80
+    # elif coalition == {a, b, c}:
+    #     return 90
+    # elif coalition == {a, b, d}:
+    #     return 120
+    # elif coalition == {a, c, d}:
+    #     return 100
+    # elif coalition == {b, c, d}:
+    #     return 115
+    # elif coalition == {a, b, c, d}:
+    #     return 140
+
     if coalition == {a}:
-        return 30
+        return 10
     elif coalition == {b}:
-        return 40
+        return 13
     elif coalition == {c}:
-        return 25
-    elif coalition == {d}:
-        return 45
+        return 4
     elif coalition == {a, b}:
-        return 50
+        return 38
     elif coalition == {a, c}:
-        return 60
-    elif coalition == {a, d}:
-        return 80
+        return 29
     elif coalition == {b, c}:
-        return 55
-    elif coalition == {b, d}:
-        return 70
-    elif coalition == {c, d}:
-        return 80
+        return 32
     elif coalition == {a, b, c}:
-        return 90
-    elif coalition == {a, b, d}:
-        return 120
-    elif coalition == {a, c, d}:
-        return 100
-    elif coalition == {b, c, d}:
-        return 115
-    elif coalition == {a, b, c, d}:
-        return 140
+        return 37
     else:
         raise ValueError("Coalition not found.")
 
@@ -66,7 +81,8 @@ def dp(agents: List[Agent]) -> Tuple[float, Set[FrozenSet[Agent]]]:
             table.append([coalition_members, original_value, coalition_value, partition])
 
         print(f"\n{step_desc}")
-        print(tabulate(table, headers=["Coalition", "Original Value", "Best Value (f)", "Best Partition (t)"], tablefmt="grid"))
+        print(tabulate(table, headers=["Coalition", "Original Value", "Best Value (f)", "Best Partition (t)"],
+                       tablefmt="grid"))
 
     nof_agents = len(agents)
     agents_frozen = frozenset(agents)
@@ -173,14 +189,12 @@ def print_dp_solution(agents):
 
 
 if __name__ == "__main__":
-
     a = Agent("a")
     b = Agent("b")
     c = Agent("c")
-    d = Agent("d")
 
     agents = [
-        a, b, c, d
+        a, b, c
     ]
 
     print_dp_solution(agents)
