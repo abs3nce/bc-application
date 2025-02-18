@@ -1,6 +1,6 @@
 import reflex as rx
 
-from .footer import footer
+from python_reflex.ui.components.dark_mode_toggle import dark_mode_toggle
 
 
 def sidebar_item(
@@ -31,10 +31,8 @@ def sidebar_item(
 
 def sidebar_items() -> rx.Component:
     return rx.vstack(
-        sidebar_item("Dashboard", "layout-dashboard", "/#"),
-        sidebar_item("Projects", "square-library", "/#"),
-        sidebar_item("Analytics", "bar-chart-4", "/#"),
-        sidebar_item("Messages", "mail", "/#"),
+        sidebar_item("Riešené príklady", "book-open-check", "/samples"),
+        sidebar_item("Kalkulačka", "calculator", "/calculator"),
         spacing="1",
         width="100%",
     )
@@ -60,6 +58,13 @@ def sidebar() -> rx.Component:
                     width="100%",
                 ),
                 sidebar_items(),
+                rx.spacer(),
+                rx.box(
+                    dark_mode_toggle(),
+                    width="100%",
+                    justify="center",
+                    align="center"
+                ),
                 # rx.spacer(),
                 # footer(),
                 spacing="5",
