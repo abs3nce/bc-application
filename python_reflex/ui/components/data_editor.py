@@ -139,6 +139,7 @@ def data_editor() -> rx.Component:
                             ),
                         ),
                     ),
+                    rx.heading("PRE-SAVED CHARACTERISTIC FUNCTIONS WILL BE HERE", color="pink"),
                     rx.button("Potvrdiť hodnoty", type="submit"),
                     spacing="6"
                 ),
@@ -148,3 +149,6 @@ def data_editor() -> rx.Component:
         ),
         on_mount=DataEditorState.on_load,
     )
+
+# https://reflex.dev/docs/api-reference/special-events#rx.set_value
+# nastavovanie dat do input boxov, bude asi pouzitelne pri vytvarani presetov charakteristickych funckii
