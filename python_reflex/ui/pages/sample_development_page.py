@@ -311,13 +311,13 @@ def sample_development_page() -> rx.Component:
                             Algoritmus začína tak, že si do tabuliek `f` a `t` zapíše hodnoty asociované ku jednotlivým samostatným agentom (koalíciám o veľkosti 1),
                             teda: 
                             - do tabulky `f` sa zapíšu záznamy pre koalície $\{A\}$, $\{B\}$ a $\{C\}$ s hodnotami získanými z funkcie $v(C)$ pre danú koalíciu: 
-                                - $f[\{A\}] = v(\{A\}) = 10$, 
-                                - $f[\{B\}] = v(\{B\}) = 13$ 
-                                - $f[\{C\}] = v(\{C\}) = 4$
+                                - $f[\{A\}] \leftarrow v(\{A\}) = 10$, 
+                                - $f[\{B\}] \leftarrow v(\{B\}) = 13$ 
+                                - $f[\{C\}] \leftarrow v(\{C\}) = 4$
                             - do tabulky `t` sa zapíšu hodnoty aktuálnych koalícií, pretože napríklad koalíciu $\{A\}$ nie sme schopný rozdeliť na dve časti. Teda 
-                                - $t[\{A\}] = \{A\}$, 
-                                - $t[\{B\}] = \{B\}$ 
-                                - $t[\{C\}] = \{C\}$
+                                - $t[\{A\}] \leftarrow \{A\}$, 
+                                - $t[\{B\}] \leftarrow \{B\}$ 
+                                - $t[\{C\}] \leftarrow \{C\}$
                             """
                         ), width="100%"),
 
