@@ -42,7 +42,7 @@ def samples_page() -> rx.Component:
                         """
                         Pre každú takúto koaličnú mutliagentnú hru máme definovanú `charakteristickú funkciu` $v(C)$,
                         ktorá prijíma ľubovoľnú koalíciu (aj samotný agent je vlastne koalícia o veľkosti 1) alebo 
-                        koaličnú štruktúru a nahvracia jej ohodnotenie.
+                        koaličnú štruktúru a navracia jej ohodnotenie.
                         
                         Príklad takejto `charakteristickej funkcie` $v(C)$ by mohol byť vyjadrený ako následujúca tabulka:
                         """
