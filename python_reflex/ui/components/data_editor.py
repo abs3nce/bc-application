@@ -5,6 +5,7 @@ from enum import Enum
 from python_reflex.backend.ComputeContext import ComputeContext
 from python_reflex.backend.UtilityService import UtilityService
 from python_reflex.backend.classes.Agent import Agent
+from python_reflex.ui.components.visualizer import VisualizationStepsState
 
 
 class Algorithms(Enum):
@@ -44,9 +45,12 @@ class DataEditorState(rx.State):
             return
 
     @rx.event
-    def handle_form_submit(self, form_data: dict):
+    async def handle_form_submit(self, form_data: dict):
         self.is_error = False
         self.form_data = form_data
+
+        # TODO: extract this to the UtilityService
+        # check if data is valid
         for data in form_data.values():
             if data == "":
                 self.is_error = True
@@ -61,9 +65,20 @@ class DataEditorState(rx.State):
                               "description": "V charakteristickej funkcií boli nájdené nepovolené hodnoty. Prosím opravte tieto hodnoty pred pokračovaním."}
                 return
 
+        # parse characteristic function
         characteristic_function = UtilityService.create_characteristic_function(self.nof_agents, self.form_data)
+
+        # initialize context and start algorithm
         context = ComputeContext()
-        context.start(UtilityService.generate_agents(self.nof_agents), characteristic_function, self.algorithm)
+        context.start(
+            UtilityService.generate_agents(self.nof_agents),
+            characteristic_function,
+            self.algorithm
+        )
+
+        # pass the steps to the visualizer component's state
+        visualizer_state = await self.get_state(VisualizationStepsState)
+        visualizer_state.steps = context.algorithm.steps
 
     def handle_close_dialog(self):
         self.is_error = False
