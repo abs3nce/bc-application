@@ -24,6 +24,18 @@ def recursive_serialization(value):
     return value
 
 
+def process_sets(text: str) -> str:
+    return text.replace(r'\set(', r'\{').replace(r')', r'\}')
+
+
+def md_math_cell(expression: str) -> rx.Component:
+    return rx.table.cell(
+        rx.markdown(
+            f"$${process_sets(expression)}$$"
+        )
+    )
+
+
 class BaseStep(rx.Base):
     type: str = "BaseStep"
 
@@ -164,6 +176,78 @@ class StepDPInitialSingletonCoalitions(BaseStep):
                 ),
                 direction="row",
             ),
+            width="100%",
+        )
+
+
+class StepDPReconstruction(BaseStep):
+    step_description: str
+    data_table: list[tuple[str, list[str], str, str]]
+
+    def dict(self, *args, **kwargs):
+        return (
+                super().dict(*args, **kwargs)
+                | {
+                    "step_description": self.step_description,
+                    "data_table": recursive_serialization(self.data_table),
+                    "type": self.type,
+                }
+        )
+
+    type: str = "StepDPReconstruction"
+
+    def render(self) -> rx.Component:
+        return rx.box(
+            rx.flex(
+                rx.box(
+                    rx.markdown(self.step_description),
+                    width="40%"
+                ),
+                rx.box(
+                    rx.table.root(
+                        rx.table.header(
+                            rx.table.row(
+                                rx.table.column_header_cell(rx.markdown("Koalícia $C$")),
+                                rx.table.column_header_cell(rx.markdown("$t(C)$"))
+                            )
+                        ),
+                        rx.table.body(
+                            # TODO: add color highlight to the last row's key values
+                            # probably will be done via changing the data to a tuple of data and flags
+                            rx.foreach(
+                                iterable=self.data_table,
+                                render_fn=lambda item: rx.table.row(
+                                    rx.table.cell(item[0]),
+                                    rx.table.cell(item[3]),
+                                )
+                            ),
+                        )
+                    ),
+                    width="60%"
+                ),
+                direction="row",
+            ),
+            width="100%",
+        )
+
+
+class StepDPResult(BaseStep):
+    step_description: str
+
+    def dict(self, *args, **kwargs):
+        return (
+                super().dict(*args, **kwargs)
+                | {
+                    "step_description": self.step_description,
+                    "type": self.type,
+                }
+        )
+
+    type: str = "StepDPResult"
+
+    def render(self) -> rx.Component:
+        return rx.box(
+            rx.markdown(self.step_description),
             width="100%",
         )
 

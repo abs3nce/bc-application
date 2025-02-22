@@ -1,6 +1,6 @@
 from python_reflex.backend.classes.Agent import Agent
-from python_reflex.ui.components.visualizer import StepDPSplitsAndValues, VisualizationStepsState, \
-    StepDPInitialSingletonCoalitions
+from python_reflex.ui.components.visualizer import StepDPSplitsAndValues, \
+    StepDPInitialSingletonCoalitions, StepDPReconstruction, StepDPResult
 
 
 class StepCreationService:
@@ -107,7 +107,7 @@ class StepCreationService:
                 f" a do $t({{{current_coalition_str}}})$ sme pridali množinu obsahujúcu túto koalíciu, teda ${current_coalition_structure_str}$")
 
         step_description: str = rf"""
-# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rodelení
+# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rozdelení
 Aktuálne spracovávaná koalícia: ${{{current_coalition_str}}}$\
 Hodnota aktuálne spracovávanej koalície: $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$\
 Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
@@ -117,7 +117,6 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 {resolution}
 """
         # CREATE DATA_TABLE
-        # TODO: extract to its own function
         data_table_str: list[
             tuple[str, list[str], str, str]] = StepCreationService.__create_data_table_for_dp_1_2_steps(
             f_table=f_table,
@@ -181,5 +180,93 @@ Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koal�
 
         # add this step to the steps state
         print("> StepCreationService.create_dp_initial_singleton_coalitions_step(): Step created and added to steps")
+
+        return step
+
+    @staticmethod
+    def create_dp_reconstruction_step(
+            step: int,
+            current_coalition_structure: list[frozenset[Agent]],
+            new_coalition_structure: list[frozenset[Agent]],
+            current_coalition: frozenset[Agent],
+            consideration_result: tuple[bool, set[frozenset[Agent]]],
+            f_table: dict[frozenset[Agent], float],
+            t_table: dict[frozenset[Agent], set[frozenset[Agent]]],
+            splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
+            characteristic_function: dict[frozenset[Agent], float],
+    ):
+        current_coalition_structure_str = r"\{" + ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in
+            current_coalition_structure) + r"\}"
+
+        new_coalition_structure_str = r"\{" + ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in
+            new_coalition_structure) + r"\}"
+
+        new_coalition_structure_coalitions_str = ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in
+            new_coalition_structure)
+
+        current_coalition_str = r"\{" + ", ".join(sorted(agent.id for agent in current_coalition)) + r"\}"
+
+        if consideration_result[0]:
+            # spracovavana koalicia bude rozdelena
+            resolution = f"V tabulke $t({{{current_coalition_str}}})$ bol nájdený záznam o rozdelení na koalície ${new_coalition_structure_coalitions_str}$. Teda nová koaličná štruktúra je ${new_coalition_structure_str}$"
+        else:
+            # spracovavana koalicia nebude rozdelena
+            resolution = f"V tabulke $t({{{current_coalition_str}}}) = {{{current_coalition_str}}}$ bol nájdený záznam o ponechaní koalície, preto zostáva koaličná štruktúra ${new_coalition_structure_str}$ nedotknutá"
+
+        step_description: str = rf"""
+# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry
+Aktuálný stav koaličnej štruktúry: $ {current_coalition_structure_str}$\
+Aktuálne spracovávaná koalícia v rámci koaličnej štruktúry: $ {current_coalition_str}$
+# Rozhodnutie:
+{resolution}
+"""
+        # CREATE DATA_TABLE
+        splits_table = StepCreationService.__remove_duplicates(splits_table)
+        data_table_str: list[
+            tuple[str, list[str], str, str]] = StepCreationService.__create_data_table_for_dp_1_2_steps(
+            f_table=f_table,
+            t_table=t_table,
+            splits_table=splits_table,
+            characteristic_function=characteristic_function
+        )
+
+        # CREATE STEP
+        step = StepDPReconstruction(
+            step_description=step_description,
+            data_table=data_table_str
+        )
+
+        # add this step to the steps state
+        print("> StepCreationService.create_dp_reconstruction_step(): Step created and added to steps")
+
+        return step
+
+    @staticmethod
+    def create_dp_result_step(
+            step: int,
+            optimal_value: float,
+            optimal_coalition_structure: set[frozenset[Agent]],
+    ):
+
+        coalition_structure_str = r"\{" + ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in
+            optimal_coalition_structure) + r"\}"
+
+        # STEP_DESCRIPTION
+        step_description = rf"""
+# Krok {step}: Výsledok
+Výsledkom algoritmu je optimálna koaličná štruktúra ${coalition_structure_str}$  s optimálnou hodnotou ${optimal_value}$
+"""
+
+        # CREATE STEP
+        step = StepDPResult(
+            step_description=step_description,
+        )
+
+        # add this step to the steps state
+        print("> StepCreationService.create_dp_result_step(): Step created and added to steps")
 
         return step

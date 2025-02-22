@@ -163,15 +163,61 @@ def dp(agents: Set[Agent]) -> Tuple[float, Set[FrozenSet[Agent]]]:
                 table_print(f, t, splits)
                 print("\n\n")
 
+    # step += 1
+    # # Reconstruct the optimal coalition structure
+    # optimal_coalition_structure = {agents_frozen}
+    # iteration = 1  # Track the number of iterations during reconstruction
+    # while True:
+    #     log(f"Step {step}:")
+    #     print(f"Reconstruction Iteration {iteration}:")
+    #     was_updated = False
+    #     for coalition in list(optimal_coalition_structure):
+    #         # Log the current coalition being considered for replacement
+    #         coalition_members = ', '.join([agent.id for agent in coalition])
+    #         print(f"  Considering coalition: [{coalition_members}]")
+    #
+    #         if t[coalition] == {coalition}:  # If no split was chosen, skip
+    #             print(f"    No split for coalition: {coalition_members}")
+    #             continue
+    #
+    #         # Log the replacement process
+    #         print(f"    Splitting coalition: [{coalition_members}]")
+    #         print(f"    Replacing with sub-coalitions: ", end="")
+    #         split_coalitions = [
+    #             f"[{', '.join([agent.id for agent in sub_coalition])}]"
+    #             for sub_coalition in t[coalition]
+    #         ]
+    #         print(", ".join(split_coalitions))
+    #
+    #         optimal_coalition_structure.remove(coalition)
+    #         optimal_coalition_structure.update(t[coalition])
+    #         was_updated = True
+    #
+    #     # Log the updated structure after the iteration
+    #     updated_structure = [
+    #         f"[{', '.join([agent.id for agent in coalition])}]"
+    #         for coalition in optimal_coalition_structure
+    #     ]
+    #     print(f"  Updated coalition structure: {{ {', '.join(updated_structure)} }}")
+    #
+    #     if not was_updated:
+    #         break
+    #     iteration += 1
+    #     step += 1
+
     step += 1
     # Reconstruct the optimal coalition structure
     optimal_coalition_structure = {agents_frozen}
     iteration = 1  # Track the number of iterations during reconstruction
     while True:
         log(f"Step {step}:")
-        print(f"Reconstruction Iteration {step}:")
+        print(f"Reconstruction Iteration {iteration}:")
         was_updated = False
         for coalition in list(optimal_coalition_structure):
+            backup_coalition_structure = list(optimal_coalition_structure)
+
+            print("< DEBUG > ", list(optimal_coalition_structure), coalition)
+
             # Log the current coalition being considered for replacement
             coalition_members = ', '.join([agent.id for agent in coalition])
             print(f"  Considering coalition: [{coalition_members}]")
@@ -191,6 +237,7 @@ def dp(agents: Set[Agent]) -> Tuple[float, Set[FrozenSet[Agent]]]:
 
             optimal_coalition_structure.remove(coalition)
             optimal_coalition_structure.update(t[coalition])
+            print("< DEBUG > Changed ", backup_coalition_structure, " to ", list(optimal_coalition_structure))
             was_updated = True
 
         # Log the updated structure after the iteration
@@ -199,6 +246,9 @@ def dp(agents: Set[Agent]) -> Tuple[float, Set[FrozenSet[Agent]]]:
             for coalition in optimal_coalition_structure
         ]
         print(f"  Updated coalition structure: {{ {', '.join(updated_structure)} }}")
+
+        # create new step here with
+        # step, iteration,
 
         if not was_updated:
             break
