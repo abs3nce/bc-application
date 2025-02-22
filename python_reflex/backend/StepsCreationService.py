@@ -1,30 +1,60 @@
 from python_reflex.backend.classes.Agent import Agent
-from python_reflex.ui.components.visualizer import StepDPSplitsAndValues, VisualizationStepsState
-
-
-# helper functions for cleaning splits_table
-def normalize_split(
-        split: tuple[frozenset[Agent], frozenset[Agent], float]
-) -> tuple[frozenset[Agent], frozenset[Agent], float]:
-    split1, split2, value = split
-    split1_ids = sorted(agent.id for agent in split1)
-    split2_ids = sorted(agent.id for agent in split2)
-    return (split1, split2, value) if split1_ids <= split2_ids else (split2, split1, value)
-
-
-def remove_duplicates(
-        splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
-) -> dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]]:
-    splits_table_cleaned: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]] = {}
-    for key, splits in splits_table.items():
-        unique_splits = {normalize_split(split) for split in splits}
-        splits_table_cleaned[key] = list(unique_splits)
-    return splits_table_cleaned
+from python_reflex.ui.components.visualizer import StepDPSplitsAndValues, VisualizationStepsState, \
+    StepDPInitialSingletonCoalitions
 
 
 class StepCreationService:
+    # helper functions for cleaning splits_table
     @staticmethod
-    def create_DP_SplitsAndValuesMessage(
+    def __normalize_split(
+            split: tuple[frozenset[Agent], frozenset[Agent], float]
+    ) -> tuple[frozenset[Agent], frozenset[Agent], float]:
+        split1, split2, value = split
+        split1_ids = sorted(agent.id for agent in split1)
+        split2_ids = sorted(agent.id for agent in split2)
+        return (split1, split2, value) if split1_ids <= split2_ids else (split2, split1, value)
+
+    @staticmethod
+    def __remove_duplicates(
+            splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
+    ) -> dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]]:
+        splits_table_cleaned: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]] = {}
+        for key, splits in splits_table.items():
+            unique_splits = {StepCreationService.__normalize_split(split) for split in splits}
+            splits_table_cleaned[key] = list(unique_splits)
+        return splits_table_cleaned
+
+    @staticmethod
+    def __create_data_table_for_dp_1_2_steps(
+            f_table: dict[frozenset[Agent], float],
+            t_table: dict[frozenset[Agent], set[frozenset[Agent]]],
+            splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
+            characteristic_function: dict[frozenset[Agent], float],
+    ) -> list[tuple[str, list[str], str, str]]:
+        data_table_str: list[tuple[str, list[str], str, str]] = []
+
+        for coalition in f_table.keys():
+            coalition_str = "{" + ", ".join(sorted(agent.id for agent in coalition)) + "}"
+            splits = splits_table[coalition]
+            value = f_table[coalition]
+            possible_splits = t_table[coalition]
+            possible_splits_str = "{" + ", ".join(
+                "{" + ", ".join(sorted(agent.id for agent in split)) + "}" for split in possible_splits) + "}"
+            splits_str: list[str] = [
+                f"v({{{', '.join(sorted(agent.id for agent in coalition))}}}) = {characteristic_function.get(coalition, 'N/A')}"
+            ]
+            if len(coalition) > 1:
+                splits_str += [
+                    f"f({{{', '.join(sorted(agent.id for agent in split))}}}) + f({{{', '.join(sorted(agent.id for agent in complement))}}}) = {f_table.get(split, 'N/A')} + {f_table.get(complement, 'N/A')} = {value}"
+                    if split and complement else
+                    f"f({{{', '.join(sorted(agent.id for agent in (split or complement)))}}}) = {f_table.get(split or complement, 'N/A')}"
+                    for split, complement, value in splits
+                ]
+            data_table_str.append((coalition_str, splits_str, str(value), possible_splits_str))
+        return data_table_str
+
+    @staticmethod
+    def create_dp_splits_and_values_step(
             step_number: int,
             f_table: dict[frozenset[Agent], float],
             t_table: dict[frozenset[Agent], set[frozenset[Agent]]],
@@ -34,7 +64,7 @@ class StepCreationService:
         # PRE-PROCESS DATA
 
         # REMOVE DUPLICATES FROM THE SPLITS TABLE
-        splits_table_cleaned = remove_duplicates(splits_table)
+        splits_table_cleaned = StepCreationService.__remove_duplicates(splits_table)
 
         # SPLITS AND VALUES
         # prepare a list of formatted splits
@@ -56,19 +86,28 @@ class StepCreationService:
         # join all formatted splits into one string with newlines
         splits_str: str = "\n".join(formatted_splits)
 
-        # STEP RESOLUTION
+        # STEP DESCRIPTION
+        current_coalition_str = r"\{" + ", ".join(sorted(agent.id for agent in list(f_table.items())[-1][0])) + r"\}"
+        current_coalition_structure_str = r"\{" + ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in t_table[
+                list(f_table.items())[-1][0]]) + r"\}"
+
         if characteristic_function.get(list(f_table.items())[-1][0], 'N/A') < max(
                 [value for _, _, value in current_possible_splits]):
             # resolution will be: the coalition will be split
-            resolution = f"Najvyšší zisk získavame pri **rozdelení** koalície $\\{{{', '.join(sorted(agent.id for agent in list(f_table.items())[-1][0]))}\\}}$ na $\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][0]))}\\}}$ a $\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][1]))}\\}}$\n"
+            resolution = (
+                f"Najvyšší zisk {max([value for _, _, value in current_possible_splits])} získavame pri **rozdelení** koalície $\\{{{', '.join(sorted(agent.id for agent in list(f_table.items())[-1][0]))}\\}}$ na $\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][0]))}\\}}$ a $\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][1]))}\\}}$.\n"
+                f"\nPreto do $f({{{current_coalition_str}}})$ sme pridali hodnotu $f(\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][0]))}\\}}) + f(\\{{{', '.join(sorted(agent.id for agent in current_possible_splits[0][1]))}\\}}) = {max([value for _, _, value in current_possible_splits])}$"
+                f" a do $t({{{current_coalition_str}}})$ sme pridali množinu obsahujúcu tieto 2 koalície, teda ${current_coalition_structure_str}$")
         else:
             # resolution will be: the coalition will not be split
-            resolution = f"Najvyšší zisk získavame, ak koalíciu $\\{{{', '.join(sorted(agent.id for agent in list(f_table.items())[-1][0]))}\\}}$ **nerozdelíme**, lebo jej hodnota je väčšia ako najvyššia hodnota získateľná z rozdelení\n"
+            resolution = (
+                f"Najvyšší zisk {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')} získavame, ak koalíciu $\\{{{', '.join(sorted(agent.id for agent in list(f_table.items())[-1][0]))}\\}}$ **nerozdelíme**, lebo jej hodnota $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$ je väčšia ako najvyššia hodnota získateľná z rozdelení.\n"
+                f"\nTeda do $f({{{current_coalition_str}}})$ sme pridali hodnotu $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$"
+                f" a do $t({{{current_coalition_str}}})$ sme pridali množinu obsahujúcu túto koalíciu, teda ${current_coalition_structure_str}$")
 
-        # STEP DESCRIPTION
-        current_coalition_str = r"\{" + ", ".join(sorted(agent.id for agent in list(f_table.items())[-1][0])) + r"\}"
         step_description: str = rf"""
-# Krok {step_number}:
+# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rodelení
 Aktuálne spracovávaná koalícia: ${{{current_coalition_str}}}$\
 Hodnota aktuálne spracovávanej koalície: $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$\
 Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
@@ -78,24 +117,14 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 {resolution}
 """
         # CREATE DATA_TABLE
-        data_table_str: list[tuple[str, list[str], str, str]] = []
-
-        for coalition in f_table.keys():
-            coalition_str = "{" + ", ".join(sorted(agent.id for agent in coalition)) + "}"
-            splits = splits_table_cleaned[coalition]
-            value = f_table[coalition]
-            possible_splits = t_table[coalition]
-            possible_splits_str = "{" + ", ".join(
-                "{" + ", ".join(sorted(agent.id for agent in split)) + "}" for split in possible_splits) + "}"
-            splits_str: list[str] = [
-                                        f"v({{{', '.join(sorted(agent.id for agent in coalition))}}}) = {characteristic_function.get(coalition, 'N/A')}"
-                                    ] + [
-                                        f"f({{{', '.join(sorted(agent.id for agent in split))}}}) + f({{{', '.join(sorted(agent.id for agent in complement))}}}) = {f_table.get(split, 'N/A')} + {f_table.get(complement, 'N/A')} = {value}"
-                                        if split and complement else
-                                        f"f({{{', '.join(sorted(agent.id for agent in (split or complement)))}}}) = {f_table.get(split or complement, 'N/A')}"
-                                        for split, complement, value in splits
-                                    ]
-            data_table_str.append((coalition_str, splits_str, str(value), possible_splits_str))
+        # TODO: extract to its own function
+        data_table_str: list[
+            tuple[str, list[str], str, str]] = StepCreationService.__create_data_table_for_dp_1_2_steps(
+            f_table=f_table,
+            t_table=t_table,
+            splits_table=splits_table_cleaned,
+            characteristic_function=characteristic_function
+        )
 
         # CREATE STEP
         step = StepDPSplitsAndValues(
@@ -104,6 +133,53 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
         )
 
         # add this step to the steps state
-        print("> StepCreationService.create_DP_SplitsAndValuesMessage(): Step created and added to steps")
+        print("> StepCreationService.create_dp_splits_and_values_step(): Step created and added to steps")
+
+        return step
+
+    @staticmethod
+    def create_dp_initial_singleton_coalitions_step(
+            step_number: int,
+            f_table: dict[frozenset[Agent], float],
+            t_table: dict[frozenset[Agent], set[frozenset[Agent]]],
+            splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
+            characteristic_function: dict[frozenset[Agent], float],
+    ):
+        # PRE-PROCESS DATA
+        # REMOVE DUPLICATES FROM THE SPLITS TABLE
+        splits_table_cleaned = StepCreationService.__remove_duplicates(splits_table)
+
+        # STEP_DESCRIPTION
+        current_coalition_str = r"\{" + ", ".join(sorted(agent.id for agent in list(f_table.items())[-1][0])) + r"\}"
+        current_coalition_structure_str = r"\{" + ", ".join(
+            r"\{" + ", ".join(sorted(agent.id for agent in split)) + r"\}" for split in t_table[
+                list(f_table.items())[-1][0]]) + r"\}"
+        step_description: str = rf"""
+# Krok {step_number}: Vyhodnotenie jednočlenných koalícií
+Aktuálne spracovávaná koalícia: ${{{current_coalition_str}}}$\
+Hodnota aktuálne spracovávanej koalície: $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$
+# Rozhodnutie:
+Do $f({{{current_coalition_str}}})$ sme pridali hodnotu $v({{{current_coalition_str}}}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$, pretože túto koalíciu nedokážeme rozdeliť na 2 časti za účelom vyššieho zisku.\
+Nakoľko koalícia ${{{current_coalition_str}}}$ je koalícia len jedného agenta ${current_coalition_str}$, teda sa nedá rozdeliť na 2 časti, uložíme do $t({{{current_coalition_str}}})$ množínu obsahujúcu túto koalíciu, teda ${current_coalition_structure_str}$\
+Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koalície.
+"""
+
+        # CREATE DATA_TABLE
+        data_table_str: list[
+            tuple[str, list[str], str, str]] = StepCreationService.__create_data_table_for_dp_1_2_steps(
+            f_table=f_table,
+            t_table=t_table,
+            splits_table=splits_table_cleaned,
+            characteristic_function=characteristic_function
+        )
+
+        # CREATE STEP
+        step = StepDPInitialSingletonCoalitions(
+            step_description=step_description,
+            data_table=data_table_str
+        )
+
+        # add this step to the steps state
+        print("> StepCreationService.create_dp_initial_singleton_coalitions_step(): Step created and added to steps")
 
         return step

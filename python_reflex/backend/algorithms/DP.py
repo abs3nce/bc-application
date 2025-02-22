@@ -22,6 +22,12 @@ class DP(Algorithm):
             t[coalition] = {coalition}
             splits[coalition] = [(coalition, frozenset(), value)]
 
+        self.steps.append(StepCreationService.create_dp_initial_singleton_coalitions_step(step_number=step,
+                                                                                          f_table=f,
+                                                                                          t_table=t,
+                                                                                          splits_table=splits,
+                                                                                          characteristic_function=self.characteristic_function))
+
         for coalition_size in range(2, nof_agents + 1):
             for coalition in (frozenset(combo) for combo in combinations(self.agents, coalition_size)):
                 tmp_best_value = self.v(coalition)
@@ -50,7 +56,9 @@ class DP(Algorithm):
                 t[coalition] = tmp_best_coalition_structure
 
                 self.steps.append(
-                    StepCreationService.create_DP_SplitsAndValuesMessage(step_number=step, f_table=f, t_table=t,
+                    StepCreationService.create_dp_splits_and_values_step(step_number=step,
+                                                                         f_table=f,
+                                                                         t_table=t,
                                                                          splits_table=splits,
                                                                          characteristic_function=self.characteristic_function))
 
