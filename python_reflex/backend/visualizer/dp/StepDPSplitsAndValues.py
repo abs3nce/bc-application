@@ -43,16 +43,15 @@ class StepDPSplitsAndValues(BaseStep):
                             rx.foreach(
                                 iterable=self.data_table,
                                 render_fn=lambda item: rx.table.row(
-                                    rx.table.cell(item[0]),
+                                    rx.table.cell(rx.markdown(item[0])),
                                     rx.table.cell(
                                         rx.foreach(
                                             item[1],
                                             lambda split: rx.markdown(split)
                                         )
                                     ),
-                                    rx.table.cell(item[2]),
-                                    rx.table.cell(item[3],
-                                                  ),
+                                    rx.table.cell(rx.markdown(item[2])),
+                                    rx.table.cell(rx.markdown(item[3])),
                                 )
                             ),
                         )

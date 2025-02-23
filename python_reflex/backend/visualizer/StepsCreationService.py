@@ -35,23 +35,22 @@ class StepCreationService:
         data_table_str: list[tuple[str, list[str], str, str]] = []
 
         for coalition in f_table.keys():
-            coalition_str = "{" + ", ".join(sorted(agent.id for agent in coalition)) + "}"
+            coalition_str = f"$${StepCreationService.__parse_to_math_str(coalition)}$$"
             splits = splits_table[coalition]
             value = f_table[coalition]
             possible_splits = t_table[coalition]
-            possible_splits_str = "{" + ", ".join(
-                "{" + ", ".join(sorted(agent.id for agent in split)) + "}" for split in possible_splits) + "}"
+            possible_splits_str = f"$${StepCreationService.__parse_to_math_str(possible_splits)}$$"
             splits_str: list[str] = [
-                f"v({{{', '.join(sorted(agent.id for agent in coalition))}}}) = {characteristic_function.get(coalition, 'N/A')}"
+                f"$v({StepCreationService.__parse_to_math_str(coalition)}) = {characteristic_function.get(coalition, 'N/A')}$"
             ]
             if len(coalition) > 1:
                 splits_str += [
-                    f"f({{{', '.join(sorted(agent.id for agent in split))}}}) + f({{{', '.join(sorted(agent.id for agent in complement))}}}) = {f_table.get(split, 'N/A')} + {f_table.get(complement, 'N/A')} = {value}"
+                    f"$f({StepCreationService.__parse_to_math_str(split)}) + f({StepCreationService.__parse_to_math_str(complement)}) = {f_table.get(split, 'N/A')} + {f_table.get(complement, 'N/A')} = {value}$"
                     if split and complement else
-                    f"f({{{', '.join(sorted(agent.id for agent in (split or complement)))}}}) = {f_table.get(split or complement, 'N/A')}"
+                    f"$f({StepCreationService.__parse_to_math_str(split or complement)}) = {f_table.get(split or complement, 'N/A')}$"
                     for split, complement, value in splits
                 ]
-            data_table_str.append((coalition_str, splits_str, str(value), possible_splits_str))
+            data_table_str.append((coalition_str, splits_str, f"${value}$", possible_splits_str))
         return data_table_str
 
     @staticmethod
