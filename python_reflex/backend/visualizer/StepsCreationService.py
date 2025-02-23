@@ -35,11 +35,11 @@ class StepCreationService:
         data_table_str: list[tuple[str, list[str], str, str]] = []
 
         for coalition in f_table.keys():
-            coalition_str = f"$${StepCreationService.__parse_to_math_str(coalition)}$$"
+            coalition_str = f"${StepCreationService.__parse_to_math_str(coalition)}$"
             splits = splits_table[coalition]
             value = f_table[coalition]
             possible_splits = t_table[coalition]
-            possible_splits_str = f"$${StepCreationService.__parse_to_math_str(possible_splits)}$$"
+            possible_splits_str = f"${StepCreationService.__parse_to_math_str(possible_splits)}$"
             splits_str: list[str] = [
                 f"$v({StepCreationService.__parse_to_math_str(coalition)}) = {characteristic_function.get(coalition, 'N/A')}$"
             ]
@@ -93,8 +93,8 @@ class StepCreationService:
 Aktuálne spracovávaná koalícia: ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}$\
 Hodnota aktuálne spracovávanej koalície: $v({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$
 # Rozhodnutie:
-Do $f({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])})$ pridáme hodnotu $v({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$, pretože túto koalíciu nedokážeme rozdeliť na 2 časti za účelom vyššieho zisku.\
-Nakoľko koalícia ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}$ je koalíciou len jedného agenta ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0], enclose_in_brackets=False)}$, teda sa nedá rozdeliť na 2 časti, uložíme do $t({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])})$ množinu obsahujúcu túto koalíciu, teda ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0], extra_brackets=True)}$\
+Do $f({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])})$ pridáme hodnotu $v({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$, pretože túto koalíciu nedokážeme rozdeliť na 2 časti za účelom vyššieho zisku. Teda <span style="color:#00CC66">$f({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$</span>\
+Nakoľko koalícia ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}$ je koalíciou len jedného agenta ${StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0], enclose_in_brackets=False)}$, teda sa nedá rozdeliť na 2 časti, uložíme do $t({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])})$ množinu obsahujúcu túto koalíciu, teda <span style="color:#0099FF">$t({StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0])}) = {StepCreationService.__parse_to_math_str(list(f_table.items())[-1][0], extra_brackets=True)}$</span>\
 Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koalície.
 """
 
@@ -155,8 +155,8 @@ Hodnota tohoto rozdelenia je
 $f({StepCreationService.__parse_to_math_str(list(best_coalition_structure)[0])}) + f({StepCreationService.__parse_to_math_str(list(best_coalition_structure)[1])}) = {f_table.get(list(best_coalition_structure)[0], 'N/A')} + {f_table.get(list(best_coalition_structure)[1], 'N/A')} = {best_value}$
 a to je viac ako hodnota nerozdelenej koalície $v({StepCreationService.__parse_to_math_str(current_coalition)}) = {characteristic_function.get(current_coalition, 'N/A')}$. \n
 Teda:
-- do tabulky $f$ pridáme záznam, ktorý hovorí, že maximálny zisk z danej koalície je vďaka rozdeleniu ${best_value}$, teda $f({StepCreationService.__parse_to_math_str(current_coalition)}) = {best_value}$
-- do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.__parse_to_math_str(current_coalition)}$ je vhodné rozdeliť pre získanie optimálnej hodnoty, teda $t({StepCreationService.__parse_to_math_str(current_coalition)}) = {StepCreationService.__parse_to_math_str(best_coalition_structure)}$.
+- do tabulky $f$ pridáme záznam, ktorý hovorí, že maximálny zisk z danej koalície je vďaka rozdeleniu ${best_value}$, teda <span style="color:#00CC66">$f({StepCreationService.__parse_to_math_str(current_coalition)}) = {best_value}$</span>
+- do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.__parse_to_math_str(current_coalition)}$ je vhodné rozdeliť pre získanie optimálnej hodnoty, teda <span style="color:#0099FF">$t({StepCreationService.__parse_to_math_str(current_coalition)}) = {StepCreationService.__parse_to_math_str(best_coalition_structure)}$</span>.
 """
         else:
             # keep
@@ -164,8 +164,8 @@ Teda:
 Najvyšší zisk ${best_value}$ získavame, ak koalíciu ${StepCreationService.__parse_to_math_str(current_coalition)}$ **nerozdelíme**, 
 lebo jej hodnota $v({StepCreationService.__parse_to_math_str(current_coalition)}) = {best_value}$ je väčšia ako najvyššia hodnota z možných rozdelení koalície na 2 časti.\n
 Teda:
-- do tabulky $f$ pridáme záznam, ktorý hovorí, že maximálny zisk z danej koalície je vďaka ponechaniu štruktúry ${best_value}$, teda $f({StepCreationService.__parse_to_math_str(current_coalition)}) = {best_value}$
-- do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.__parse_to_math_str(current_coalition)}$ je optimálne ponechať v pôvodnej koaličnej štruktúre ${StepCreationService.__parse_to_math_str(best_coalition_structure)}$, teda $t({StepCreationService.__parse_to_math_str(current_coalition)}) = {StepCreationService.__parse_to_math_str(best_coalition_structure)}$.
+- do tabulky $f$ pridáme záznam, ktorý hovorí, že maximálny zisk z danej koalície je vďaka ponechaniu štruktúry ${best_value}$, teda <span style="color:#00CC66">$f({StepCreationService.__parse_to_math_str(current_coalition)}) = {best_value}$</span>
+- do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.__parse_to_math_str(current_coalition)}$ je optimálne ponechať v pôvodnej koaličnej štruktúre ${StepCreationService.__parse_to_math_str(best_coalition_structure)}$, teda <span style="color:#0099FF">$t({StepCreationService.__parse_to_math_str(current_coalition)}) = {StepCreationService.__parse_to_math_str(best_coalition_structure)}$</span>.
 """
 
         step_description = rf"""

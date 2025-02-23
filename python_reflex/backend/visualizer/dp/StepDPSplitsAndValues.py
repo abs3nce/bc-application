@@ -41,7 +41,7 @@ class StepDPSplitsAndValues(BaseStep):
                             # TODO: add color highlight to the last row's key values
                             # probably will be done via changing the data to a tuple of data and flags
                             rx.foreach(
-                                iterable=self.data_table,
+                                iterable=self.data_table[:-1],
                                 render_fn=lambda item: rx.table.row(
                                     rx.table.cell(rx.markdown(item[0])),
                                     rx.table.cell(
@@ -54,6 +54,28 @@ class StepDPSplitsAndValues(BaseStep):
                                     rx.table.cell(rx.markdown(item[3])),
                                 )
                             ),
+
+                            rx.table.row(
+                                rx.table.cell(rx.markdown(self.data_table[-1][0])),
+                                rx.table.cell(
+                                    rx.foreach(
+                                        self.data_table[-1][1],
+                                        lambda split: rx.markdown(split)
+                                    )
+                                ),
+                                rx.table.cell(
+                                    rx.box(
+                                        rx.markdown(self.data_table[-1][2]),
+                                        color="#00CC66"
+                                    ),
+                                ),
+                                rx.table.cell(
+                                    rx.box(
+                                        rx.markdown(self.data_table[-1][3]),
+                                        color="#0099FF"
+                                    )
+                                )
+                            )
                         )
                     ),
                     width="60%"

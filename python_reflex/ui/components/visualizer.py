@@ -30,8 +30,6 @@ class VisualizationStepsState(rx.State):
 def visualizer() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.heading("Algorithm steps", size="9"),
-            rx.separator(),
             rx.foreach(
                 VisualizationStepsState.steps,
                 lambda step: rx.card(
