@@ -6,11 +6,15 @@ from python_reflex.backend.classes.Agent import Agent
 
 class UtilityService:
     @staticmethod
-    def generate_combinations(nof_agents: int) -> list[str]:
+    def generate_combinations(nof_agents: int) -> dict[int, list[str]]:
+        if nof_agents > 26:
+            nof_agents = 26
+
         letters = string.ascii_lowercase[:nof_agents]
-        result = []
+
+        result = {}
         for r in range(1, nof_agents + 1):
-            result.extend(map("".join, combinations(letters, r)))
+            result[r] = [r"$\{" + f"{{{','.join(combi)}}}" + r"\}$" for combi in combinations(letters, r)]
 
         print("> UtilityService: Generated combinations: ", result)
         return result

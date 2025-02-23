@@ -9,7 +9,7 @@ def calculator_page() -> rx.Component:
     return default_layout(
         rx.vstack(
             data_editor(),
-            visualizer(),
+            # visualizer(),
             spacing="5",
             justify="start")
     )

@@ -23,7 +23,7 @@ class BaseStep(rx.Base):
         )
 
 
-class VisualizationStepsState(rx.State):
+class VisualizerState(rx.State):
     steps: list[BaseStep]
 
 
@@ -31,7 +31,7 @@ def visualizer() -> rx.Component:
     return rx.box(
         rx.vstack(
             rx.foreach(
-                VisualizationStepsState.steps,
+                VisualizerState.steps,
                 lambda step: rx.card(
                     BaseStep.render(step),
                     min_width="50vw",
