@@ -1,7 +1,7 @@
 from itertools import combinations
 
 from python_reflex.backend.ComputeContext import Algorithm
-from ..StepsCreationService import StepCreationService
+from python_reflex.backend.visualizer.StepsCreationService import StepCreationService
 from ..classes.Agent import Agent
 
 

@@ -9,7 +9,7 @@ class UtilityService:
     def generate_combinations(nof_agents: int) -> list[str]:
         letters = string.ascii_lowercase[:nof_agents]
         result = []
-        for r in range(1, nof_agents + 1):  # Generate combinations of lengths 1 to k
+        for r in range(1, nof_agents + 1):
             result.extend(map("".join, combinations(letters, r)))
 
         print("> UtilityService: Generated combinations: ", result)
@@ -44,3 +44,23 @@ class UtilityService:
             for tail in UtilityService.generate_integer_partitions(integer - head):
                 yield [head] + tail
 
+    @staticmethod
+    def serialize_frozenset_agent_key(key: frozenset[Agent]) -> str:
+        """Convert frozenset of Agents to a string key."""
+        return ",".join(sorted(agent.id for agent in key))
+
+    @staticmethod
+    def recursive_serialization(value):
+        """Recursively serialize values"""
+        if isinstance(value, frozenset):
+            return [agent.id for agent in value]
+        elif isinstance(value, set):
+            return [UtilityService.recursive_serialization(v) for v in value]
+        elif isinstance(value, list):
+            return [UtilityService.recursive_serialization(v) for v in value]
+        elif isinstance(value, tuple):
+            return tuple(UtilityService.recursive_serialization(v) for v in value)
+        elif isinstance(value, dict):
+            return {UtilityService.serialize_frozenset_agent_key(k): UtilityService.recursive_serialization(v) for k, v
+                    in value.items()}
+        return value
