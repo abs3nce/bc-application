@@ -16,7 +16,7 @@ class UtilityService:
         for r in range(1, nof_agents + 1):
             result[r] = [r"$\{" + f"{{{','.join(combi)}}}" + r"\}$" for combi in combinations(letters, r)]
 
-        print("> UtilityService: Generated combinations: ", result)
+        print(f"> UtilityService: Generated combinations of {nof_agents} agents: ", result)
         return result
 
     @staticmethod

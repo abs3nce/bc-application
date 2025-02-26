@@ -37,11 +37,6 @@ style = {
         "padding": "0",
         "box_sizing": "border-box"
     },
-    # "*": {
-    #     "box_sizing": "border-box",
-    #     "margin": "0",
-    #     "padding": "0"
-    # }
     "td": {
         "text-align": "center",
         "vertical-align": "middle"
@@ -49,6 +44,9 @@ style = {
     "th": {
         "text-align": "center",
         "vertical-align": "middle"
+    },
+    "*": {
+        "scroll-behavior": "smooth !important"
     }
 }
 

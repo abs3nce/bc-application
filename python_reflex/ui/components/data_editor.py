@@ -5,7 +5,7 @@
 # from python_reflex.backend.ComputeContext import ComputeContext
 # from python_reflex.backend.UtilityService import UtilityService
 # from python_reflex.backend.classes.Agent import Agent
-# from python_reflex.ui.components.visualizer import VisualizationStepsState
+# from python_reflex.ui.components.visualizer import VisualizerState
 #
 #
 # class Algorithms(Enum):
@@ -49,6 +49,8 @@
 #         self.is_error = False
 #         self.form_data = form_data
 #
+#         print(form_data)
+#
 #         # TODO: extract this to the UtilityService
 #         # check if data is valid
 #         for data in form_data.values():
@@ -77,7 +79,7 @@
 #         )
 #
 #         # pass the steps to the visualizer component's state
-#         visualizer_state = await self.get_state(VisualizationStepsState)
+#         visualizer_state = await self.get_state(VisualizerState)
 #         visualizer_state.steps = context.algorithm.steps
 #
 #     def handle_close_dialog(self):
@@ -165,6 +167,8 @@
 #         ),
 #         on_mount=DataEditorState.on_load,
 #     )
+from enum import Enum
+from typing import Literal
 
 # # https://reflex.dev/docs/api-reference/special-events#rx.set_value
 # # nastavovanie dat do input boxov, bude asi pouzitelne pri vytvarani presetov charakteristickych funckii
@@ -172,12 +176,26 @@
 
 import reflex as rx
 
+from python_reflex.backend.ComputeContext import ComputeContext
 from python_reflex.backend.UtilityService import UtilityService
+from python_reflex.ui.components.center_h import center_h
+from python_reflex.ui.components.content_block import content_block
+from python_reflex.ui.components.visualizer import VisualizerState
+
+
+class Algorithms(Enum):
+    DP = "Dynamic Programming (DP)"
+    IP = "Integer Partitioning (IP)"
 
 
 class DataEditorState(rx.State):
     nof_agents: int = 3
     agents_combinations: rx.Field[dict[int, list[str]]] = rx.field({})
+    algorithm: Literal["dp", "ip"]
+
+    # characteristic function is a structure representing the value of each coalition
+    # keys: size of the coalition
+    # values: list of tuples (math renderable coalition string, coalition id, value)
     characteristic_function: rx.Field[dict[int, list[tuple[str, str, str]]]] = rx.field({})
 
     @rx.event
@@ -194,8 +212,13 @@ class DataEditorState(rx.State):
             rx.set_value("nof_agents", self.nof_agents)
             return
 
+    @staticmethod
+    def clean_coalition_string(coalition: str) -> str:
+        return coalition.replace("{", "").replace("}", "").replace("\\", "").replace("$", "").replace(",", "")
+
     @rx.event
     def handle_generate_table(self):
+        # check for valid number of agents
         if not isinstance(self.nof_agents, int) or self.nof_agents <= 1 or self.nof_agents > 26:
             print("> DataEditor: Invalid number of agents")
             self.nof_agents = 3
@@ -207,121 +230,160 @@ class DataEditorState(rx.State):
         combinations = UtilityService.generate_combinations(self.nof_agents)
         self.agents_combinations = combinations
 
-        for size, same_size_coalitions in combinations.items():
-            print(f"L{size}: {same_size_coalitions}")
-
         self.characteristic_function = {
-            size: [(coalition, coalition.replace(
-                "{", ""
-            ).replace(
-                "}", ""
-            ).replace(
-                "\\", ""
-            ).replace(
-                "$", ""
-            ).replace(
-                ",", ""
-            ), "0") for coalition in same_size_coalitions]
+            size: [(
+                coalition,
+                DataEditorState.clean_coalition_string(coalition),
+                "0"
+            ) for coalition in
+                same_size_coalitions]
             for size, same_size_coalitions in combinations.items()
         }
 
         print("> DataEditor: Generated default characteristic function", self.characteristic_function)
 
     @rx.event
-    def handle_generate_table_v1(self):
-        self.nof_agents = 3
+    def handle_generate_table_with_value_function(self, nof_agents: int, coalition_values: dict[str, str]):
+        self.nof_agents = nof_agents
         combinations = UtilityService.generate_combinations(self.nof_agents)
         self.agents_combinations = combinations
 
         self.characteristic_function = {
-            size: [(coalition, coalition.replace(
-                "{", ""
-            ).replace(
-                "}", ""
-            ).replace(
-                "\\", ""
-            ).replace(
-                "$", ""
-            ).replace(
-                ",", ""
-            ), "10") for coalition in same_size_coalitions]
+            size: [
+                (
+                    coalition,
+                    DataEditorState.clean_coalition_string(coalition),
+                    coalition_values.get(DataEditorState.clean_coalition_string(coalition), "0"),
+                )
+                for coalition in same_size_coalitions
+            ]
             for size, same_size_coalitions in combinations.items()
         }
 
-        print("> DataEditor: Generated table for 3 agents with all values set to 10", self.characteristic_function)
-        return rx.toast.info("Table generated for 3 agents with all values set to 10")
+        print(f"> DataEditor: Generated table for {nof_agents} agents with custom values",
+              self.characteristic_function)
+        return rx.toast.info(f"Charakteristická funkcia pre {nof_agents} agentov vygenerovaná")
+
+    @rx.event
+    def handle_generate_table_v1(self):
+        coalition_values = {
+            "a": "10", "b": "13", "c": "4",
+            "ab": "38", "ac": "29", "bc": "32",
+            "abc": "37",
+        }
+        return self.handle_generate_table_with_value_function(3, coalition_values)
 
     @rx.event
     def handle_generate_table_v2(self):
-        self.nof_agents = 3
-        combinations = UtilityService.generate_combinations(self.nof_agents)
-        self.agents_combinations = combinations
-
-        # Create a dictionary mapping coalitions to their values
         coalition_values = {
-            "a": "10",
-            "b": "13",
-            "c": "4",
-            "ab": "38",
-            "ac": "29",
-            "bc": "32",
-            "abc": "37"
+            "a": "125", "b": "50", "c": "75", "d": "150",
+            "ab": "175", "ac": "150", "ad": "100",
+            "bc": "150", "bd": "200", "cd": "125",
+            "abc": "200", "abd": "150", "acd": "300", "bcd": "150",
+            "abcd": "425",
         }
-
-        self.characteristic_function = {
-            size: [(coalition, coalition.replace(
-                "{", ""
-            ).replace(
-                "}", ""
-            ).replace(
-                "\\", ""
-            ).replace(
-                "$", ""
-            ).replace(
-                ",", ""
-            ), coalition_values.get(coalition.replace(
-                "{", ""
-            ).replace(
-                "}", ""
-            ).replace(
-                "\\", ""
-            ).replace(
-                "$", ""
-            ).replace(
-                ",", ""
-            ), "0")) for coalition in same_size_coalitions]
-            for size, same_size_coalitions in combinations.items()
-        }
-
-        print("> DataEditor: Generated table for 3 agents with specific values", self.characteristic_function)
-        return rx.toast.info("Table generated for 3 agents with specified coalition values")
+        return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
-    async def handle_submit(self, form_data: dict):
-        print("> DataEditor: Submitted form data", form_data)
-        return rx.toast.info("Data submitted")
+    def handle_generate_table_v3(self):
+        coalition_values = {
+            "a": "30", "b": "40", "c": "25", "d": "45",
+            "ab": "50", "ac": "60", "ad": "80",
+            "bc": "55", "bd": "70", "cd": "80",
+            "abc": "90", "abd": "120", "acd": "100", "bcd": "115",
+            "abcd": "140",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
-    def update_coalition_value(self, coalition_id: str, value: str):
+    def update_coalition_value(self, input_coalition_id: str, value: str):
         try:
-            # Convert value to number
-            num_value = value if value else "0"
+            num_value = float(value) if value else "0"
 
-            # Update the value in characteristic_function
             for size, coalitions in self.characteristic_function.items():
-                for i, (latex, id, _) in enumerate(coalitions):
-                    if id == coalition_id:
-                        self.characteristic_function[size][i] = (latex, id, num_value)
+                for i, (coalition_math_expression, coalition_id, _) in enumerate(coalitions):
+                    if coalition_id == input_coalition_id:
+                        self.characteristic_function[size][i] = (coalition_math_expression, coalition_id, num_value)
                         return
 
         except ValueError:
-            return rx.toast.error("Invalid value entered")
+            return rx.toast.error("Neplatné hodnoty zadané do predpisu charakteristickej funkcie")
+
+    @staticmethod
+    def validate_form_data_values(form_data: dict):
+        # check if data is valid
+        for data in form_data.values():
+            if data == "":
+                return rx.toast.error("Nedefinované hodnoty",
+                                      "V charakteristickej funkcií boli nájdené nedefinované hodnoty. Prosím doplňte tieto hodnoty pred pokračovaním.")
+
+            try:
+                float(data)
+            except ValueError:
+                return rx.toast.error("Nepovolené hodnoty",
+                                      "V charakteristickej funkcií boli nájdené nepovolené hodnoty. Prosím opravte tieto hodnoty pred pokračovaním.")
+
+        return None
+
+    @rx.event
+    async def handle_submit(self, form_data: dict):
+        print("> DataEditor: Submitted characteristic function", form_data)
+
+        # check if data is valid
+        validation_error = self.validate_form_data_values(form_data)
+        if validation_error:
+            return validation_error
+
+        # parse characteristic function
+        characteristic_function = UtilityService.create_characteristic_function(self.nof_agents, form_data)
+        print("> DataEditor: Parsed characteristic function", characteristic_function)
+
+        # initialize context and start algorithm
+        context = ComputeContext()
+        context.start(
+            UtilityService.generate_agents(self.nof_agents),
+            characteristic_function,
+            algorithm=self.algorithm
+        )
+
+        # pass the steps to the visualizer component's state
+        visualizer_state = await self.get_state(VisualizerState)
+        visualizer_state.steps = context.algorithm.steps
+
+        return rx.toast.info("Dáta boli úspešne odoslané vizualizéru")
+
+    @rx.event
+    def handle_change_algorithm(self, item: str):
+        try:
+            selected_algorithm = Algorithms(item)
+            self.algorithm = "dp" if selected_algorithm == Algorithms.DP else "ip"
+        except ValueError:
+            return rx.toast.error("Nepovolený algoritmus",
+                                  "Bol zvolený nepovolený algoritmus. Prosím zmeňte svoj výber pred pokračovaním.")
 
 
 def data_editor() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.heading("Charakteristická funkcia"),
+            center_h(
+                content_block(
+                    rx.markdown(
+                        """
+                        # Ako tento nástroj používať:
+                        1. Zadajte počet agentov, ktorý budú vo vašej úlohe vytvárať koalície a následne stlačte tlačidlo "Generovať charakteristickú funkciu".
+                            1. Počet agentov musí byť aspoň 2 a najviac 26.
+                            2. Po stlačení tlačidla sa vygeneruje tabuľka, kde môžete zadať hodnoty pre jednotlivé koalície.
+                            3. V prípade, že nechcete vymýšlať novú charakteristickú funkciu, kliknite na tlačidlá označené $v1$, $v2$ alebo $v3$ pre doplnenie už prednastavených charakteristických funkcií.
+                        2. Zvolte si algoritmus, ktorým chcete príklad vypočítať a ktorý chcete vizualizovať.
+                        3. Keď ste s charakteristickou funkciou spokojný, stlačte tlačidlo "Potvrdiť hodnoty a vizualizovať príklad" a jednotlivé kroky príkladu sa zobrazia pod tabulkou charakteristickej funkcie.
+                        """
+                    ),
+                    width="100%"
+                )
+            ),
+
+            rx.heading("Charakteristická funkcia", id="data_editor"),
+
             rx.hstack(
                 rx.text("Požadovaný počet agentov:"),
                 rx.input(
@@ -333,9 +395,24 @@ def data_editor() -> rx.Component:
                     id="nof_agents"
                 ),
                 rx.button("Generovať charakteristickú funkciu", on_click=DataEditorState.handle_generate_table),
-                rx.button("v1", on_click=DataEditorState.handle_generate_table_v1),
-                rx.button("v2", on_click=DataEditorState.handle_generate_table_v2)
+                rx.button(
+                    rx.markdown("$v1$"),
+                    on_click=DataEditorState.handle_generate_table_v1),
+                rx.button(
+                    rx.markdown("$v2$"),
+                    on_click=DataEditorState.handle_generate_table_v2),
+                rx.button(
+                    rx.markdown("$v3$"),
+                    on_click=DataEditorState.handle_generate_table_v3)
             ),
+
+            rx.radio(
+                ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
+                on_change=DataEditorState.handle_change_algorithm,
+                direction="column",
+                default_value="Dynamic Programming (DP)"
+            ),
+
             rx.form(
                 rx.vstack(
                     rx.hstack(
@@ -345,7 +422,7 @@ def data_editor() -> rx.Component:
                                 rx.table.header(
                                     rx.table.row(
                                         rx.table.column_header_cell(rx.markdown(f"Koalícia $C: |C|={index + 1}$")),
-                                        rx.table.column_header_cell("Hodnota"),
+                                        rx.table.column_header_cell(rx.markdown("Ohodnotenie $v(C)$")),
                                     ),
                                 ),
                                 rx.table.body(
@@ -354,21 +431,14 @@ def data_editor() -> rx.Component:
                                         render_fn=lambda coalition, coalition_index: rx.table.row(
                                             rx.table.cell(rx.markdown(coalition[0])),
                                             rx.table.cell(
-                                                # rx.input(
-                                                #     type="number",
-                                                #     default_value=coalition[2],
-                                                #     accept="number",
-                                                #     name="coalition_" + coalition[1],
-                                                #     id="coalition_" + coalition[1],
-                                                # )
                                                 rx.input(
                                                     type="number",
                                                     value=coalition[2],
                                                     on_change=lambda v: DataEditorState.update_coalition_value(
                                                         coalition[1], v),
                                                     accept="number",
-                                                    name="coalition_" + coalition[1],
-                                                    id="coalition_" + coalition[1],
+                                                    name=coalition[1],
+                                                    id=coalition[1],
                                                 )
                                             )
                                         )
@@ -377,7 +447,7 @@ def data_editor() -> rx.Component:
                             )
                         )
                     ),
-                    rx.button("Potvrdiť hodnoty", type="submit"),
+                    rx.button("Potvrdiť hodnoty a vizualizovať príklad", type="submit"),
                 ),
                 on_submit=DataEditorState.handle_submit,
             )
