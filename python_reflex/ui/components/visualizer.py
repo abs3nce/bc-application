@@ -23,15 +23,16 @@ class BaseStep(rx.Base):
         )
 
 
-class VisualizationStepsState(rx.State):
-    steps: list[BaseStep]
+class VisualizerState(rx.State):
+    steps: rx.Field[list[BaseStep]] = rx.field([])
 
 
 def visualizer() -> rx.Component:
     return rx.box(
         rx.vstack(
+            rx.heading("Kroky algoritmu"),
             rx.foreach(
-                VisualizationStepsState.steps,
+                VisualizerState.steps,
                 lambda step: rx.card(
                     BaseStep.render(step),
                     min_width="50vw",
