@@ -5,6 +5,7 @@ assets/external/
 .web
 
 .venv/
+venv/
 .idea/
 .vscode/
 .code/
