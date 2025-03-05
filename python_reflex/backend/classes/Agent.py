@@ -10,5 +10,8 @@ class Agent:
             return self.id == other.id
         return False
 
+    def __lt__(self, other):
+        return self.id < other.id
+
     def __hash__(self):
         return hash(self.id)  # Ensures consistency in dict keys
