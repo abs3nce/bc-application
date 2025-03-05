@@ -1,7 +1,6 @@
 import reflex as rx
 
 from python_reflex.ui.components.data_editor import data_editor
-from python_reflex.ui.components.render_diagram import diagrams
 from python_reflex.ui.components.visualizer import visualizer
 from python_reflex.ui.core.layout import default_layout
 
@@ -16,8 +15,7 @@ def calculator_page() -> rx.Component:
     return default_layout(
         rx.vstack(
             data_editor(),
-            # visualizer(),
-            diagrams(),
+            visualizer(),
             rx.button(
                 "Naspäť na charakteristickú funkciu",
                 position="fixed",
