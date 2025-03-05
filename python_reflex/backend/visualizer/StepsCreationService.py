@@ -1,3 +1,5 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 import graphviz
 
 from python_reflex.backend.classes.Agent import Agent
@@ -5,8 +7,10 @@ from python_reflex.backend.visualizer.dp.StepDPInitialSingletonCoalitions import
 from python_reflex.backend.visualizer.dp.StepDPReconstruction import StepDPReconstruction
 from python_reflex.backend.visualizer.dp.StepDPResult import StepDPResult
 from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSplitsAndValues
-from python_reflex.backend.algorithms.IP import CoalitionStructure
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
+
+if TYPE_CHECKING:
+    from python_reflex.backend.algorithms.IP import IP
 
 
 class StepCreationService:
