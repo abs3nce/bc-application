@@ -1,6 +1,6 @@
 import reflex as rx
 
-from .sidebar import sidebar
+from .navbar import navbar
 
 
 def default_layout(page_content: rx.Component, *args, **kwargs) -> rx.Component:
@@ -8,8 +8,8 @@ def default_layout(page_content: rx.Component, *args, **kwargs) -> rx.Component:
         page_content = rx.heading("INVALID COMPONENT PASSED")
 
     return rx.box(
-        rx.hstack(
-            sidebar(),
+        rx.vstack(
+            navbar(),
             rx.box(
                 page_content,
                 width="100%",
@@ -24,7 +24,6 @@ def default_layout(page_content: rx.Component, *args, **kwargs) -> rx.Component:
             justify="between",
             spacing="0"
         ),
-        # rx.color_mode.button(position="top-right"),
         width="100%",
         height="100%"
     )
