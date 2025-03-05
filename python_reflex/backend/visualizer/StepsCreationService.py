@@ -1,13 +1,17 @@
+import graphviz
+
 from python_reflex.backend.classes.Agent import Agent
 from python_reflex.backend.visualizer.dp.StepDPInitialSingletonCoalitions import StepDPInitialSingletonCoalitions
 from python_reflex.backend.visualizer.dp.StepDPReconstruction import StepDPReconstruction
 from python_reflex.backend.visualizer.dp.StepDPResult import StepDPResult
 from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSplitsAndValues
+from python_reflex.backend.algorithms.IP import CoalitionStructure
+from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
 
 
 class StepCreationService:
     @staticmethod
-    def __normalize_split(
+    def __splits_table_normalize_split(
             split: tuple[frozenset[Agent], frozenset[Agent], float]
     ) -> tuple[frozenset[Agent], frozenset[Agent], float]:
         split1, split2, value = split
@@ -16,12 +20,12 @@ class StepCreationService:
         return (split1, split2, value) if split1_ids <= split2_ids else (split2, split1, value)
 
     @staticmethod
-    def __remove_duplicates(
+    def __splits_table_remove_duplicates(
             splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
     ) -> dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]]:
         splits_table_cleaned: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]] = {}
         for key, splits in splits_table.items():
-            unique_splits = {StepCreationService.__normalize_split(split) for split in splits}
+            unique_splits = {StepCreationService.__splits_table_normalize_split(split) for split in splits}
             splits_table_cleaned[key] = list(unique_splits)
         return splits_table_cleaned
 
@@ -86,7 +90,7 @@ class StepCreationService:
             splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
             characteristic_function: dict[frozenset[Agent], float],
     ):
-        splits_table_cleaned = StepCreationService.__remove_duplicates(splits_table)
+        splits_table_cleaned = StepCreationService.__splits_table_remove_duplicates(splits_table)
 
         step_description: str = rf"""
 # Krok {step_number}: Vyhodnotenie jednočlenných koalícií
@@ -127,7 +131,7 @@ Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koal�
             splits_table: dict[frozenset[Agent], list[tuple[frozenset[Agent], frozenset[Agent], float]]],
             characteristic_function: dict[frozenset[Agent], float],
     ):
-        splits_table_cleaned = StepCreationService.__remove_duplicates(splits_table)
+        splits_table_cleaned = StepCreationService.__splits_table_remove_duplicates(splits_table)
 
         current_possible_splits = list(splits_table_cleaned.values())[-1]
 
@@ -218,12 +222,10 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 
         step_description: str = rf"""
 # Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry
-Aktuálný stav koaličnej štruktúry: ${StepCreationService.__parse_to_math_str(current_coalition_structure)}$\
-Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.__parse_to_math_str(current_coalition)} \in {StepCreationService.__parse_to_math_str(current_coalition_structure)}$
-# Rozhodnutie:
+Aktuálný stav koaličnej štruktúry: ${StepCreationService.__parse_to_math_str(current_coalition_structure)}$\ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.__parse_to_math_str(current_coalition)} \in {StepCreationService.__parse_to_math_str(current_coalition_structure)}$ # Rozhodnutie:
 {resolution}
 """
-        splits_table = StepCreationService.__remove_duplicates(splits_table)
+        splits_table = StepCreationService.__splits_table_remove_duplicates(splits_table)
         data_table_str: list[
             tuple[str, list[str], str, str]] = StepCreationService.__create_data_table_for_dp(
             f_table=f_table,
@@ -258,5 +260,98 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
         )
 
         print("> StepCreationService.create_dp_result_step(): Step created and added to steps")
+
+        return step
+
+    @staticmethod
+    def create_ip_initial_beta_step(
+            nof_agents: int,
+            coalition_structures_dict: [CoalitionStructure, float],
+            characteristic_function: dict[frozenset[Agent], float]
+    ):
+        # diagram object
+        dot = graphviz.Digraph(
+            format="svg",
+            engine="dot",
+            graph_attr={
+                "rankdir": "TB",
+            }
+        )
+
+        for cs in coalition_structures_dict.items():
+            print(cs[0], cs[1])
+
+        # nodes
+        for coalition_structure in coalition_structures_dict.items():
+            if coalition_structure[0] == list(coalition_structures_dict.keys())[0]:
+                dot.node(str(coalition_structure[0]), f"{coalition_structure[0]}\n{coalition_structure[1]}",
+                         shape="rect", xlabel="&Pi; 1")
+            elif coalition_structure[0] == list(coalition_structures_dict.keys())[1]:
+                dot.node(str(coalition_structure[0]), f"{coalition_structure[0]}\n{coalition_structure[1]}",
+                         shape="rect", xlabel="&Pi; 2")
+            else:
+                dot.node(str(coalition_structure[0]), f"{coalition_structure[0]}\n{coalition_structure[1]}",
+                         shape="rect")
+
+        # edges
+        for coalition_structure in coalition_structures_dict.items():
+            if coalition_structure[0] == list(coalition_structures_dict.keys())[0]:
+                continue
+
+            dot.edge(str(list(coalition_structures_dict.keys())[0]), str(coalition_structure[0]))
+
+        # render
+        diagram_svg = dot.pipe(format='svg').decode("utf-8")
+
+        step_description1 = fr"""
+# Krok 1: Počiatočná $\beta$-hodnota
+"""
+
+        max_coalition = max(characteristic_function.items(), key=lambda x: x[1])
+        max_string = r"$max_{C \subseteq N} v(C) = v(" + StepCreationService.__parse_to_math_str(
+            max_coalition[0]) + r") = " + str(
+            max_coalition[1]) + r"$"
+
+        #         step_description2 = rf"""
+        # ## Horná hranica optimálnej koaličnej štruktúry
+        # Predbežný odhad hodnoty optimálnej koaličnej štruktúry je následovný:\
+        # Najväčšia hodnota z možných koalícií agentov množiny $N$ $\times$ $|N| \rightarrow$
+        # {max_string} $\times$ {nof_agents} = {max_coalition[1] * nof_agents}. Toto je teoreticky najvyššia možná hodnota,\
+        # ktorú môže optimálna koaličná štruktúra nadobudnúť. Teoretická preto, lebo predpokladom je rozklad na koalície o jednom agentovi,\
+        # kde každá koalícia má maximálnu hodnotu.\
+        # ## Graf koaličných štruktúr s ich hodnotami:
+        # """
+        step_description2 = rf"""
+## Horná hranica optimálnej koaličnej štruktúry 
+Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\
+Predbežný odhad hodnoty je potom {nof_agents} $\times$ {max_coalition[1]} = {nof_agents * max_coalition[1]} a to je teda aj horná hranica hodnoty optimálnej koaličnej štruktúry.
+## Graf koaličných štruktúr s ich hodnotami:
+"""
+
+        item: tuple[CoalitionStructure, float] = max(coalition_structures_dict.items(), key=lambda x: x[1])
+        structure: set[frozenset[Agent]] = set()
+
+        for coalition in item[0].coalitions:
+            structure.add(coalition.agents)
+
+        max_structure = (structure, item[1])
+
+        # fraction string
+        fraction = r"$\frac{1}{\beta} = \frac{1}{" + str(nof_agents) + r"}$"
+        fraction2 = r"$\frac{1}{" + str(nof_agents) + r"} \times" + str(nof_agents * max_coalition[1]) + r"$"
+
+        step_description3 = fr"""
+## Čo znamená $\beta$-hodnota?
+Počiatočná hodnota $\beta = |N| \rightarrow \beta = {nof_agents}$\
+Po preskúmaní týchto {len(list(coalition_structures_dict.keys()))} koaličných štruktúr v prvých dvoch poschodiach grafu koaličných štruktúr zistíme, že najvyššiu hodnotu má štruktúra ${StepCreationService.__parse_to_math_str(max_structure[0])}$ s hodnotou ${max_structure[1]}$.\
+Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry je aspoň {fraction} hodnoty optimálnej koaličnej štruktúry, teda {fraction2}. Táto garancia sa bude postupne zlepšovať s prehľadávaním ďalších podpriestorov
+"""
+
+        step = StepIPInitialBeta(
+            step_description1=step_description1,
+            step_description2=step_description2,
+            step_description3=step_description3,
+            diagram_svg=diagram_svg
+        )
 
         return step

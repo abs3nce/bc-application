@@ -2,7 +2,6 @@
 # but works :)
 
 from itertools import combinations
-from typing import Optional
 
 from python_reflex.backend.ComputeContext import Algorithm
 from ..UtilityService import UtilityService
@@ -11,7 +10,7 @@ from ..classes.Agent import Agent
 
 class IP(Algorithm):
     def __init__(self, agents: frozenset[Agent], characteristic_function: dict[frozenset[Agent], float]):
-        super().__init__(agents, characteristic_function)  # TODO: Call to __init__ of super class is missed
+        super().__init__(agents, characteristic_function)
         self.nof_agents = len(self.agents)
         self.integer_partition_table: IntegerPartitionTable = IntegerPartitionTable(self, {})
         self.subspace_table: SubspaceTable = SubspaceTable(self, {})
@@ -21,6 +20,43 @@ class IP(Algorithm):
 
         self.best_value: float = float("-inf")
         self.best_structure: set[Coalition] = set()
+
+    def set_initial_beta(self):
+        # TODO: refactor all IP's nested classes out of this IP class so this import is not needed
+        from ..visualizer.StepsCreationService import StepCreationService
+        max_value = max(self.characteristic_function.values())
+        beta = self.nof_agents * max_value
+
+        coalition_structures: list[CoalitionStructure] = []
+
+        agents: set[Agent] = set(self.agents)
+        coalition_structures.append(CoalitionStructure({Coalition(self, frozenset(agents))}))
+
+        for i in range(1, self.nof_agents):
+            for coalition in combinations(self.agents, i):
+                coalition = set(coalition)
+                complement = agents - set(coalition)
+
+                coalition_structure = CoalitionStructure({
+                    Coalition(self, frozenset(coalition)),
+                    Coalition(self, frozenset(complement))
+                })
+
+                for cs in coalition_structures:
+                    if cs == coalition_structure:
+                        break
+                else:
+                    coalition_structures.append(coalition_structure)
+
+        coalition_structures_dict: dict[CoalitionStructure, float] = dict()
+        for cs in coalition_structures:
+            coalition_structures_dict[cs] = cs.value()
+
+        self.steps.append(StepCreationService.create_ip_initial_beta_step(
+            nof_agents=self.nof_agents,
+            coalition_structures_dict=coalition_structures_dict,
+            characteristic_function=self.characteristic_function,
+        ))
 
     def generate_integer_partition_table(self):
         for k in range(1, self.nof_agents + 1):
@@ -32,7 +68,6 @@ class IP(Algorithm):
             self.integer_partition_table.add_partition(k, integer_partition)
 
     def generate_subspaces(self):
-        # get integer partitions of nof_agents
         partitions: list[tuple[int, ...]] = list(
             set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(self.nof_agents)))
 
@@ -56,8 +91,6 @@ class IP(Algorithm):
                 self.subspace_table.remove_subspace(subspace_sizes)
                 removed_counter += 1
         del copy
-
-    # ----------------------------------------------------------------------------------------------
 
     def search_subspace(self, subspace_sizes: tuple[int, ...]):
 
@@ -132,8 +165,6 @@ class IP(Algorithm):
         )
 
         for subspace_sizes, subspace in sorted_subspaces:
-            # print("Searching:", subspace_sizes, "\nMAX: ", subspace.max_value, "\nMIN: ", subspace.average_value, "\n")
-
             # skip if max value of subspace is less than set LB
             if subspace.max_value < self.LB:
                 continue
@@ -148,9 +179,8 @@ class IP(Algorithm):
                     self.LB = value
                     self.prune_unpromising_subspaces()
 
-    # ----------------------------------------------------------------------------------------
-
     def run(self) -> tuple[float, set[frozenset[Agent]]]:
+        self.set_initial_beta(),
         self.generate_integer_partition_table()
         self.generate_subspaces()
         self.set_global_bounds()
@@ -177,6 +207,44 @@ class Coalition:
 
     def __repr__(self):
         return f"{set(self.agents)}"
+
+    def __eq__(self, other):
+        if not isinstance(other, Coalition):
+            raise ValueError("Cannot compare Coalition with other type.")
+
+        return self.agents == other.agents
+
+    def __hash__(self):
+        return hash(self.agents)
+
+
+class CoalitionStructure:
+    def __init__(self, coalitions: set[Coalition]):
+        self.coalitions = coalitions
+
+    def value(self) -> float:
+        return sum(coalition.value() for coalition in self.coalitions)
+
+    def add_coalition(self, coalition: Coalition):
+        if coalition not in self.coalitions:
+            self.coalitions.add(coalition)
+
+    def __eq__(self, other):
+        for coalition in self.coalitions:
+            for other_coalition in other.coalitions:
+                if coalition == other_coalition:
+                    break
+            else:
+                return False
+        return True
+
+    def __str__(self):
+        return r"{" + r", ".join(
+            [r"{" + r", ".join(sorted([agent.id for agent in coalition.agents])) + r"}" for coalition in
+             self.coalitions]) + r"}"
+
+    def __hash__(self):
+        return hash(frozenset([frozenset(coalition.agents) for coalition in self.coalitions]))
 
 
 class IntegerPartition:
@@ -222,7 +290,7 @@ class IntegerPartitionTable:
 
 class Subspace:
     """
-    Represents a subspace of integer partitions, eg (1, 1, 2) means that this subspaces contains
+    Represents a subspace of integer partitions, eg (1, 1, 2) means that this subspace contains
     all combinations of coalitions of size 1, 1 and 2.
     Best would be to store the combinations as pointers to the integer partition table to save memory.
     """
@@ -233,7 +301,7 @@ class Subspace:
         self.integer_partitions: dict[int, IntegerPartition] = {
             k: integer_partition_table.table[k] for k in sizes
         }
-        # calculate the max_value as the sum of max values in associated integer partitions given by sizes
+
         self.max_value = sum(
             [integer_partition_table.table[subspaceSize].max_value for subspaceSize in sizes])
         self.average_value = sum(
