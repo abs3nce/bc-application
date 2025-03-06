@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Tuple, Dict
 
 from python_reflex.backend.classes.IntegerPartition import IntegerPartition
 from python_reflex.backend.classes.IntegerPartitionTable import IntegerPartitionTable
@@ -9,10 +9,10 @@ if TYPE_CHECKING:
 
 
 class Subspace:
-    def __init__(self, ip_instance: IP, sizes: tuple[int, ...], integer_partition_table: IntegerPartitionTable):
+    def __init__(self, ip_instance: IP, sizes: Tuple[int, ...], integer_partition_table: IntegerPartitionTable):
         self.ip = ip_instance
-        self.sizes: tuple[int, ...] = sizes
-        self.integer_partitions: dict[int, IntegerPartition] = {
+        self.sizes: Tuple[int, ...] = sizes
+        self.integer_partitions: Dict[int, IntegerPartition] = {
             k: integer_partition_table.table[k] for k in sizes
         }
 
