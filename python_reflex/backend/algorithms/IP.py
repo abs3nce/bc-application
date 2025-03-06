@@ -68,6 +68,11 @@ class IP(Algorithm):
             integer_partition = IntegerPartition(self, k, coalitions)
             self.integer_partition_table.add_partition(k, integer_partition)
 
+        self.steps.append(
+            StepCreationService.create_ip_integer_partition_table_step(
+                self.integer_partition_table.table,
+            ))
+
     def generate_subspaces(self):
         partitions: list[tuple[int, ...]] = list(
             set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(self.nof_agents)))

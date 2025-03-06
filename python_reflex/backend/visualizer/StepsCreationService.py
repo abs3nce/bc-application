@@ -1,13 +1,16 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict, Tuple
 import graphviz
 
 from python_reflex.backend.classes.Agent import Agent
+from python_reflex.backend.classes.CoalitionStructure import CoalitionStructure
+from python_reflex.backend.classes.IntegerPartition import IntegerPartition
 from python_reflex.backend.visualizer.dp.StepDPInitialSingletonCoalitions import StepDPInitialSingletonCoalitions
 from python_reflex.backend.visualizer.dp.StepDPReconstruction import StepDPReconstruction
 from python_reflex.backend.visualizer.dp.StepDPResult import StepDPResult
 from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSplitsAndValues
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
+from python_reflex.backend.visualizer.ip.StepIPIntegerPartitionTable import StepIPIntegerPartitionTable
 
 if TYPE_CHECKING:
     from python_reflex.backend.algorithms.IP import IP
@@ -358,4 +361,35 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
             diagram_svg=diagram_svg
         )
 
+        return step
+
+    @staticmethod
+    def create_ip_integer_partition_table_step(
+            table: Dict[int, IntegerPartition]
+    ):
+        title: str = "# Krok 2: Tabuľka koalícií podľa veľkostí"
+
+        step_description: str = """
+V následujúcich tabulkách sú uvedené všetky možné koalície agentov $C$ z množiny $N$, rozdelené do skupín $L_i: i \in \{1, 2, \ldots |N|\}$ podľa veľkosti koalície.
+Následne je pre každú skupinu veľkosti koalície $C$ vypočítaná jej maximálna hodnota a jej priemerná hodnota.
+Tieto hodnoty sú počítané podľa následujúcich vzorcov:
+- Maximálna hodnota z koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $max_{C \subseteq N} v(C)$
+- Priemerná hodnota koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $\\frac{1}{|C|} \sum_{C \subseteq N} v(C)$
+
+Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kroku počítané ohodnotenia jednotlivých podpriestorov koaličných štruktúr.
+"""
+
+        data_table: Dict[int, Tuple[Dict[
+            str, str], str, str]] = {}
+
+        for partition_size, partition in table.items():
+            data_table[partition_size] = {
+                str(coalition): str(coalition.value()) for coalition in partition.coalitions
+            }, str(partition.max_value), str(partition.average_value)
+
+        step = StepIPIntegerPartitionTable(
+            title=title,
+            step_description=step_description,
+            table=data_table
+        )
         return step
