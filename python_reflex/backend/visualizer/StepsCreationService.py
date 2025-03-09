@@ -16,6 +16,7 @@ from python_reflex.backend.visualizer.dp.StepDPInitialSingletonCoalitions import
 from python_reflex.backend.visualizer.dp.StepDPReconstruction import StepDPReconstruction
 from python_reflex.backend.visualizer.dp.StepDPResult import StepDPResult
 from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSplitsAndValues
+from python_reflex.backend.visualizer.ip.StepIPGlobalBounds import StepIPGlobalBounds
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
 from python_reflex.backend.visualizer.ip.StepIPIntegerPartitionTable import StepIPIntegerPartitionTable
 from python_reflex.backend.visualizer.ip.StepIPSubspaceTable import StepIPSubspaceTable
@@ -590,6 +591,44 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
             title=title,
             step_description=step_description,
             diagram_svg=diagram_svg
+        )
+
+        return step
+
+    @staticmethod
+    def create_ip_set_global_bounds_step(
+            upper_bound: float,
+            lower_bound: float,
+            subspace_table: Dict[Tuple[int, ...], Subspace]
+    ):
+        title: str = "# Krok 4: Nastavenie globálnych ohraničení"
+
+        ub_string = f"$UB^* = {upper_bound}$"
+        lb_string = f"$LB^* = {lower_bound}$"
+
+        step_description: str = f"""
+V tomto sa vyberú globálna horná a globálna spodná hranica, na základe ktorých sa bude následne obmedzovať prehľadávateľný priestor.
+Globálne horné a spodné hranice sú vypočítané ako maximálne hodnoty z $UB$ a $LB$ jednotlivých podpriestorov:
+- Globálna horná hranica: {r"$UB^* = max_{I \in \mathcal{I}^n} UB^A_I$"}
+- Globálna spodná hranica: {r"$LB^* = max_{I \in \mathcal{I}^n} LB^A_I$"}
+
+Teda pre tento príklad platí, že:
+- {ub_string}
+- {lb_string}
+"""
+
+        data_table: List[Tuple[str, str, str]] = []
+
+        for subspace_sizes, subspace in subspace_table.items():
+            subspace_sizes_str = r"$\{" + ", ".join(str(i) for i in subspace_sizes) + r"\}$"
+            subspace_max_str = f"${subspace.max_value}$"
+            subspace_avg_str = f"${subspace.average_value}$"
+            data_table.append((subspace_sizes_str, subspace_max_str, subspace_avg_str))
+
+        step = StepIPGlobalBounds(
+            title=title,
+            step_description=step_description,
+            data_table=data_table
         )
 
         return step

@@ -95,6 +95,14 @@ class IP(Algorithm):
         self.LB = max(
             [subspace.average_value for subspace in self.subspace_table.table.values()])
 
+        self.steps.append(
+            StepCreationService.create_ip_set_global_bounds_step(
+                upper_bound=self.UB,
+                lower_bound=self.LB,
+                subspace_table=self.subspace_table.table
+            )
+        )
+
     def prune_unpromising_subspaces(self):
         removed_counter = 0
         original_count = len(self.subspace_table.table)
