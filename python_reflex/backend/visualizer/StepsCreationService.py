@@ -1,16 +1,24 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Dict, Tuple
+
+import re
+from itertools import permutations
+
+from typing import TYPE_CHECKING, Dict, Tuple, List
 import graphviz
 
+from python_reflex.backend.UtilityService import UtilityService
 from python_reflex.backend.classes.Agent import Agent
+from python_reflex.backend.classes.Coalition import Coalition
 from python_reflex.backend.classes.CoalitionStructure import CoalitionStructure
 from python_reflex.backend.classes.IntegerPartition import IntegerPartition
+from python_reflex.backend.classes.Subspace import Subspace
 from python_reflex.backend.visualizer.dp.StepDPInitialSingletonCoalitions import StepDPInitialSingletonCoalitions
 from python_reflex.backend.visualizer.dp.StepDPReconstruction import StepDPReconstruction
 from python_reflex.backend.visualizer.dp.StepDPResult import StepDPResult
 from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSplitsAndValues
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
 from python_reflex.backend.visualizer.ip.StepIPIntegerPartitionTable import StepIPIntegerPartitionTable
+from python_reflex.backend.visualizer.ip.StepIPSubspaceTable import StepIPSubspaceTable
 
 if TYPE_CHECKING:
     from python_reflex.backend.algorithms.IP import IP
@@ -310,6 +318,9 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
         # render
         diagram_svg = dot.pipe(format='svg').decode("utf-8")
 
+        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
+        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+
         step_description1 = fr"""
 # Krok 1: Počiatočná $\beta$-hodnota
 """
@@ -319,15 +330,6 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
             max_coalition[0]) + r") = " + str(
             max_coalition[1]) + r"$"
 
-        #         step_description2 = rf"""
-        # ## Horná hranica optimálnej koaličnej štruktúry
-        # Predbežný odhad hodnoty optimálnej koaličnej štruktúry je následovný:\
-        # Najväčšia hodnota z možných koalícií agentov množiny $N$ $\times$ $|N| \rightarrow$
-        # {max_string} $\times$ {nof_agents} = {max_coalition[1] * nof_agents}. Toto je teoreticky najvyššia možná hodnota,\
-        # ktorú môže optimálna koaličná štruktúra nadobudnúť. Teoretická preto, lebo predpokladom je rozklad na koalície o jednom agentovi,\
-        # kde každá koalícia má maximálnu hodnotu.\
-        # ## Graf koaličných štruktúr s ich hodnotami:
-        # """
         step_description2 = rf"""
 ## Horná hranica optimálnej koaličnej štruktúry 
 Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\
@@ -392,4 +394,202 @@ Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kr
             step_description=step_description,
             table=data_table
         )
+        return step
+
+    @staticmethod
+    def create_ip_subspace_table_step(
+            nof_agents: int,
+            subspace_table: Dict[Tuple[int, ...], Subspace],
+            ip_instance: IP
+    ):
+        title: str = "# Krok 3: Podpriestory podľa celočíselného rozkladu"
+
+        integer_partitions_of_nof_agents = list(
+            set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(nof_agents)))
+        integer_partitions_of_nof_agents_str = r"$\{" + ", ".join(
+            r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in
+            integer_partitions_of_nof_agents) + r"\}$"
+
+        subspace_notation_str = r"$\Pi^A_I: I \in \mathcal{I}^n$"
+        integer_partition_notation_str = "$\mathcal{I}^n$"
+        upper_lower_bounds_str = r"""
+- $UB^A_I = \sum_{i \in I} I(i) \times Max^N_i$
+- $LB^A_I = \sum_{i \in I} I(i) \times Avg^N_i$
+        """
+
+        step_description: str = f"""
+V tomto kroku sa pomocou hodnôt *Maximum* a *Priemer* z tabuliek jednotlivých skupín $L$ v prechádzajúcom kroku vypočítajú ohodnotenia jednotlivých
+podpriestorov koaličných štruktúr. 
+
+***
+
+## Podpriestory podľa celočíselného rozkladu
+Podpriestory koaličných štruktúr sú vytvorené na základe celočíselného rozkladu čísla $|N|$. 
+Celočíselný rozklad je množina takých množín čisel, ktorých súčet je rovný číslu $|N|$.
+Teda, ak $|N| = {nof_agents}$, tak jeho celočíselné rozklady budú: {integer_partitions_of_nof_agents_str}. 
+
+To, že podpriestor koaličných štruktúr je vytvorený napríklad na základe celočíselného rozkladu $I = {r"\{1,2,2\}"}$ znamená následovné.
+Jednotlivé koalície v rámci všetkých koaličných štruktúr v danom podpriestore budú mať veľkosti dané hodnotami prvkov tohoto rozkladu.
+Napríklad koaličná štruktúra tohoto podpriestoru by mohla byť ${r"\{\{a\}, \{b, c\}, \{d, e\}\}"}$ alebo ${r"\{\{i, j\}, \{k, l\}, \{m\}\}"}$.
+
+Jednotlivé podpriestory týchto štruktúr potom budú označované ako {subspace_notation_str}, 
+kde {integer_partition_notation_str} je množina celočíselných rozkladov čísla $n$ a $I$ je jeden z celočíselných rozkladov.
+
+***
+
+## Ohodnocovanie podpriestorov
+Hodnoty Maximum a Priemer jednotlivých skupín $L_i$ z predchádzajúceho kroku budeme označovať ako $Max^N_i$ a $Avg^N_i$, kde:
+- $i$ je veľkosť koalícií v skupine $L_i$ 
+- $N$ je množina agentov.
+
+Každý z podpriestorov bude ohodnotený dvomi hranicami:
+- *Upper Bound* $UB^A_I$ - Horná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
+- *Lower Bound* $LB^A_I$ - Dolná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
+
+Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom 
+{upper_lower_bounds_str}
+
+***
+
+## Výpočet ohodnotení jednotlivých podpriestorov
+"""
+
+        data_table: Dict[
+            Tuple[str, ...],
+            Tuple[
+                Dict[str, Tuple[str, str]],
+                str,
+                str
+            ]
+        ] = {}
+
+        for subspace_sizes, subspace in subspace_table.items():
+            data_table[tuple(map(str, subspace_sizes))] = (
+                {
+                    str(k): (
+                        str(partition.max_value),
+                        str(partition.average_value)
+                    ) for k, partition in subspace.integer_partitions.items()
+                },
+                str(subspace.max_value),
+                str(subspace.average_value)
+            )
+
+            subspace_sizes_dict = {}
+            for subspace_size in subspace_sizes:
+                if subspace_size not in subspace_sizes_dict:
+                    subspace_sizes_dict[subspace_size] = 1
+                else:
+                    subspace_sizes_dict[subspace_size] += 1
+
+        for subspace_sizes, subspace in data_table.items():
+            subspace_sizes_dict = {}
+            for subspace_size in subspace_sizes:
+                if subspace_size not in subspace_sizes_dict:
+                    subspace_sizes_dict[subspace_size] = 1
+                else:
+                    subspace_sizes_dict[subspace_size] += 1
+
+            step_description += (
+                    f"\n\n\nPodpriestor podľa celočíselného rozkladu $I = "
+                    + r"\{" + ", ".join(subspace_sizes) + r"\} \in \{"
+                    + ", ".join(
+                r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in integer_partitions_of_nof_agents)
+                    + r"\}$"
+            )
+            step_description += f"\n\n$UB^A_{{" + r"\{" + ", ".join(subspace_sizes) + r"\}} = "
+            step_description += " + ".join(
+                f"I({subspace_size}) * Max^N_{subspace_size}" for subspace_size in subspace_sizes_dict.keys())
+            step_description += " = "
+            step_description += " + ".join(
+                f"{subspace_size_count} * Max^N_{subspace_size}" for subspace_size, subspace_size_count in
+                subspace_sizes_dict.items())
+            step_description += " = "
+            step_description += " + ".join(
+                f"{subspace_size_count} * {subspace[0][str(subspace_size)][0]}" for subspace_size, subspace_size_count
+                in subspace_sizes_dict.items())
+            step_description += f" = {subspace[1]}$"
+
+            step_description += f"\n\n$LB^A_{{" + r"\{" + ", ".join(subspace_sizes) + r"\}} = "
+            step_description += " + ".join(
+                f"I({subspace_size}) * Avg^N_{subspace_size}" for subspace_size in subspace_sizes_dict.keys())
+            step_description += " = "
+            step_description += " + ".join(
+                f"{subspace_size_count} * Avg^N_{subspace_size}" for subspace_size, subspace_size_count in
+                subspace_sizes_dict.items())
+            step_description += " = "
+            step_description += " + ".join(
+                f"{subspace_size_count} * {subspace[0][str(subspace_size)][1]}" for subspace_size, subspace_size_count
+                in subspace_sizes_dict.items())
+            step_description += f" = {subspace[2]}$"
+
+        subspace_coalition_structure_map: Dict[
+            Tuple[int, ...],
+            Tuple[
+                List[CoalitionStructure],
+                float,
+                float
+            ]
+        ] = {}
+
+        agents = set(UtilityService.generate_agents(nof_agents))
+        for subspace_identifier, subspace in subspace_table.items():
+            coalition_sizes_list = list(subspace_identifier)
+            possible_coalition_structures = []
+
+            for perm in permutations(agents):
+                remaining_agents = list(perm)
+                coalition_structure = set()
+                valid_structure = True
+
+                for size in coalition_sizes_list:
+                    if len(remaining_agents) < size:
+                        valid_structure = False
+                        break
+                    coalition_agents = frozenset(remaining_agents[:size])
+                    remaining_agents = remaining_agents[size:]
+                    coalition_structure.add(Coalition(ip_instance, coalition_agents))
+
+                if valid_structure:
+                    possible_coalition_structures.append(CoalitionStructure(coalition_structure))
+
+            unique_coalition_structures = list(set(possible_coalition_structures))
+
+            subspace_coalition_structure_map[subspace_identifier] = (
+                unique_coalition_structures,
+                subspace.max_value,
+                subspace.average_value
+            )
+
+        dot = graphviz.Digraph(
+            format="svg",
+            engine="circo",
+            graph_attr={
+                "rankdir": "TB",
+            }
+        )
+
+        for subspace_sizes, subspace in subspace_coalition_structure_map.items():
+            subspace_sizes_str = r"Podpriestor \{" + ", ".join(str(i) for i in subspace_sizes) + r"\}"
+            subspace_max_str = f"Upper Bound UB: {subspace[1]}"
+            subspace_avg_str = f"Lower Bound LB: {subspace[2]}"
+            coalition_structures_str = "\n".join(
+                f"{structure} = {structure.value()}" for structure in subspace[0]
+            )
+
+            dot.node(subspace_sizes_str,
+                     f"{subspace_sizes_str}\n{subspace_max_str}\n{subspace_avg_str}\n{coalition_structures_str}",
+                     shape="oval")
+
+        diagram_svg = dot.pipe(format='svg').decode("utf-8")
+
+        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
+        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+
+        step = StepIPSubspaceTable(
+            title=title,
+            step_description=step_description,
+            diagram_svg=diagram_svg
+        )
+
         return step

@@ -81,6 +81,14 @@ class IP(Algorithm):
             subspace = Subspace(self, partition, self.integer_partition_table)
             self.subspace_table.add_subspace(tuple(partition), subspace)
 
+        self.steps.append(
+            StepCreationService.create_ip_subspace_table_step(
+                nof_agents=self.nof_agents,
+                subspace_table=self.subspace_table.table,
+                ip_instance=self
+            )
+        )
+
     def set_global_bounds(self):
         self.UB = max(
             [subspace.max_value for subspace in self.subspace_table.table.values()])

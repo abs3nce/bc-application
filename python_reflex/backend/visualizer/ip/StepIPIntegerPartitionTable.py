@@ -2,7 +2,6 @@ from typing import Dict, Tuple
 
 import reflex as rx
 
-from python_reflex.backend.classes.IntegerPartition import IntegerPartition
 from python_reflex.ui.components.visualizer import BaseStep
 
 
@@ -52,7 +51,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                     rx.table.row(
                                         rx.table.cell(
                                             rx.markdown(
-                                                f"Maximálna hodnota z hodnôt koalícií v skupine $L_{partition_pair[0]}$",
+                                                f"Maximum",
                                             ),
                                         ),
                                         rx.table.cell(
@@ -64,7 +63,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                     rx.table.row(
                                         rx.table.cell(
                                             rx.markdown(
-                                                f"Priemerná hodnota hodnôt koalícií v skupine $L_{partition_pair[0]}$",
+                                                f"Priemer",
                                             ),
                                         ),
                                         rx.table.cell(
