@@ -24,6 +24,7 @@ def navbar() -> rx.Component:
                     align_items="center",
                 ),
                 rx.hstack(
+                    navbar_link("Teória", "/learn"),
                     navbar_link("Riešené príklady", "/samples"),
                     navbar_link("Kalkulačka", "/calculator"),
                     rx.color_mode.button(),
@@ -38,7 +39,7 @@ def navbar() -> rx.Component:
             rx.hstack(
                 rx.hstack(
                     rx.image(
-                        src="/logo.jpg",
+                        src="/vut_logo.jpg",
                         width="2em",
                         height="auto",
                         border_radius="25%",
@@ -53,8 +54,9 @@ def navbar() -> rx.Component:
                         rx.icon("menu", size=30)
                     ),
                     rx.menu.content(
-                        rx.menu.item("Riešené príklady"),
-                        rx.menu.item("Kalkulačka"),
+                        rx.menu.item(rx.link("Teória", href="/learn")),
+                        rx.menu.item(rx.link("Riešené príklady", href="/samples")),
+                        rx.menu.item(rx.link("Kalkulačka", href="/calculator")),
                         rx.color_mode.button(),
                     ),
                     justify="end",
