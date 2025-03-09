@@ -21,10 +21,8 @@ class Coalition:
         sorted_agents = sorted(self.agents, key=lambda agent: agent.id)
         return f"{{{', '.join(str(agent) for agent in sorted_agents)}}}"
 
-    def __eq__(self, other):
-        if not isinstance(other, Coalition):
-            raise ValueError("Cannot compare Coalition with other type.")
-        return self.agents == other.agents
+    def __eq__(self, other: Coalition):
+        return set(self.agents) == set(other.agents)
 
     def __hash__(self):
         return hash(self.agents)
