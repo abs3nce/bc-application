@@ -26,7 +26,7 @@ class CoalitionStructure:
     def __str__(self):
         return r"{" + r", ".join(
             [r"{" + r", ".join(sorted([agent.id for agent in coalition.agents])) + r"}" for coalition in
-             self.coalitions]) + r"}"
+             sorted(self.coalitions, key=lambda c: len(c.agents))]) + r"}"
 
     def __hash__(self):
         return hash(frozenset([frozenset(coalition.agents) for coalition in self.coalitions]))
