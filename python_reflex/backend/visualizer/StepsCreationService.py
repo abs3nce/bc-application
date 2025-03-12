@@ -19,6 +19,7 @@ from python_reflex.backend.visualizer.dp.StepDPSplitsAndValues import StepDPSpli
 from python_reflex.backend.visualizer.ip.StepIPGlobalBounds import StepIPGlobalBounds
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
 from python_reflex.backend.visualizer.ip.StepIPIntegerPartitionTable import StepIPIntegerPartitionTable
+from python_reflex.backend.visualizer.ip.StepIPPrunSubspaces import StepIPPruneSubspaces
 from python_reflex.backend.visualizer.ip.StepIPSubspaceTable import StepIPSubspaceTable
 
 if TYPE_CHECKING:
@@ -334,7 +335,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
         step_description2 = rf"""
 ## Horná hranica optimálnej koaličnej štruktúry 
 Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\
-Predbežný odhad hodnoty je potom {nof_agents} $\times$ {max_coalition[1]} = {nof_agents * max_coalition[1]} a to je teda aj horná hranica hodnoty optimálnej koaličnej štruktúry.
+Predbežný odhad hodnoty je potom ${nof_agents} \times {max_coalition[1]} = {nof_agents * max_coalition[1]}$ a to je teda aj horná hranica hodnoty optimálnej koaličnej štruktúry.
 ## Graf koaličných štruktúr s ich hodnotami:
 """
 
@@ -629,6 +630,100 @@ Teda pre tento príklad platí, že:
             title=title,
             step_description=step_description,
             data_table=data_table
+        )
+
+        return step
+
+    @staticmethod
+    def create_ip_prune_subspaces_step(
+            nof_agents: int,
+            lower_bound: float,
+            subspace_table_before_pruning: Dict[Tuple[int, ...], Subspace],
+            subspace_table_after_pruning: Dict[Tuple[int, ...], Subspace],
+            ip_instance: IP
+    ):
+        title: str = "# Krok 5: Odstránenie neperspektívnych podpriestorov"
+
+        step_description: str = f"""
+V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciáln obsahovať optimálnu koaličnú štruktúru.
+Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^A_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
+V grafe nižšie sú tieto podpriestory označené červenou farbou.
+"""
+
+        # get difference between before and after pruning
+        prunned_subspaces: List[Tuple[Tuple[int, ...], Subspace]] = [
+            (subspace_sizes, subspace) for subspace_sizes, subspace in subspace_table_before_pruning.items()
+            if subspace_sizes not in subspace_table_after_pruning
+        ]
+
+        def generate_coalition_structure_map(subspace_table: Dict[Tuple[int, ...], Subspace]) -> Dict[
+            Tuple[int, ...], Tuple[List[CoalitionStructure], float, float]]:
+            subspace_coalition_structure_map = {}
+            agents = set(UtilityService.generate_agents(nof_agents))
+            for subspace_identifier, subspace in subspace_table.items():
+                coalition_sizes_list = list(subspace_identifier)
+                possible_coalition_structures = []
+
+                for perm in permutations(agents):
+                    remaining_agents = list(perm)
+                    coalition_structure = set()
+                    valid_structure = True
+
+                    for size in coalition_sizes_list:
+                        if len(remaining_agents) < size:
+                            valid_structure = False
+                            break
+                        coalition_agents = frozenset(remaining_agents[:size])
+                        remaining_agents = remaining_agents[size:]
+                        coalition_structure.add(Coalition(ip_instance, coalition_agents))
+
+                    if valid_structure:
+                        possible_coalition_structures.append(CoalitionStructure(coalition_structure))
+
+                unique_coalition_structures = list(set(possible_coalition_structures))
+
+                subspace_coalition_structure_map[subspace_identifier] = (
+                    unique_coalition_structures,
+                    subspace.max_value,
+                    subspace.average_value
+                )
+            return subspace_coalition_structure_map
+
+        subspace_coalition_structure_map = generate_coalition_structure_map(subspace_table_before_pruning)
+        prunned_subspace_coalition_structure_map = generate_coalition_structure_map(dict(prunned_subspaces))
+
+        dot = graphviz.Digraph(
+            format="svg",
+            engine="dot",
+            graph_attr={
+                "rankdir": "TB",
+            }
+        )
+
+        def add_nodes_to_dot(subspace_map, style="oval", color="black"):
+            for subspace_sizes, subspace in subspace_map.items():
+                subspace_sizes_str = r"Podpriestor \{" + ", ".join(str(i) for i in subspace_sizes) + r"\}"
+                subspace_max_str = f"Upper Bound UB: {subspace[1]}"
+                subspace_avg_str = f"Lower Bound LB: {subspace[2]}"
+                coalition_structures_str = "\n".join(
+                    f"{structure}" for structure in subspace[0]
+                )
+
+                dot.node(subspace_sizes_str,
+                         f"{subspace_sizes_str}\n{subspace_max_str}\n{subspace_avg_str}\n{coalition_structures_str}",
+                         shape=style, color=color)
+
+        add_nodes_to_dot(subspace_coalition_structure_map)
+        add_nodes_to_dot(prunned_subspace_coalition_structure_map, style="oval", color="red")
+
+        diagram_svg = dot.pipe(format='svg').decode("utf-8")
+        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
+        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+
+        step = StepIPPruneSubspaces(
+            title=title,
+            step_description=step_description,
+            diagram_svg=diagram_svg
         )
 
         return step

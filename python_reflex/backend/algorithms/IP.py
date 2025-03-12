@@ -112,6 +112,16 @@ class IP(Algorithm):
             if subspace.max_value < self.LB:
                 self.subspace_table.remove_subspace(subspace_sizes)
                 removed_counter += 1
+
+        self.steps.append(
+            StepCreationService.create_ip_prune_subspaces_step(
+                nof_agents=self.nof_agents,
+                lower_bound=self.LB,
+                subspace_table_before_pruning=copy,
+                subspace_table_after_pruning=self.subspace_table.table,
+                ip_instance=self
+            )
+        )
         del copy
 
     def search_subspace(self, subspace_sizes: tuple[int, ...]):
