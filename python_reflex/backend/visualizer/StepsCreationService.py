@@ -650,12 +650,13 @@ Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica
 V grafe nižšie sú tieto podpriestory označené červenou farbou.
 """
 
-        # get difference between before and after pruning
+        # difference between before and after prunning
         prunned_subspaces: List[Tuple[Tuple[int, ...], Subspace]] = [
             (subspace_sizes, subspace) for subspace_sizes, subspace in subspace_table_before_pruning.items()
             if subspace_sizes not in subspace_table_after_pruning
         ]
 
+        # generate coalition structure map of given subspace table
         def generate_coalition_structure_map(subspace_table: Dict[Tuple[int, ...], Subspace]) -> Dict[
             Tuple[int, ...], Tuple[List[CoalitionStructure], float, float]]:
             subspace_coalition_structure_map = {}
@@ -700,6 +701,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
             }
         )
 
+        # render subspace nodes for given subspace map
         def add_nodes_to_dot(subspace_map, style="oval", color="black"):
             for subspace_sizes, subspace in subspace_map.items():
                 subspace_sizes_str = r"Podpriestor \{" + ", ".join(str(i) for i in subspace_sizes) + r"\}"
