@@ -123,6 +123,17 @@ class DataEditorState(rx.State):
         return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
+    def handle_generate_table_v4(self):
+        coalition_values = {
+            "a": "0", "b": "0", "c": "0", "d": "2",
+            "ab": "32", "ac": "0", "ad": "0",
+            "bc": "0", "bd": "0", "cd": "233",
+            "abc": "444", "abd": "300", "acd": "0", "bcd": "0",
+            "abcd": "12",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
+
+    @rx.event
     def update_coalition_value(self, input_coalition_id: str, value: str):
         try:
             num_value = float(value) if value else "0"
@@ -230,7 +241,10 @@ def data_editor() -> rx.Component:
                     on_click=DataEditorState.handle_generate_table_v2),
                 rx.button(
                     rx.markdown("$v3$"),
-                    on_click=DataEditorState.handle_generate_table_v3)
+                    on_click=DataEditorState.handle_generate_table_v3),
+                rx.button(
+                    rx.markdown("$v4$"),
+                    on_click=DataEditorState.handle_generate_table_v4),
             ),
 
             rx.radio(
