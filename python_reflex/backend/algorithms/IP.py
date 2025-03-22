@@ -18,7 +18,8 @@ from ..visualizer.StepsCreationService import StepCreationService
 DEBUG = True
 
 
-def debug(*args, indent=0): if DEBUG:
+def debug(*args, indent=0):
+	if DEBUG:
 		for arg in args:
 			print("\t\t" * indent + str(arg))
 
