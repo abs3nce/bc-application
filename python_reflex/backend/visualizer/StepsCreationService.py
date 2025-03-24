@@ -754,6 +754,25 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 			return "{ " + ", ".join(
 				sorted([agent.id for agent in coalition])) + " }" + f": {characteristic_function[coalition]}"
 
+		def coalition_node_path_to_str(coalitions: List[FrozenSet]) -> str:
+			return r"$" + r"\rightarrow".join(
+				r"\{" + ", ".join(
+					sorted([agent.id for agent in coalition])) + r"\}" + f":{characteristic_function[coalition]}" for
+				coalition in coalitions) + r"$"
+
+		def coalition_structure_from_coalition_nodes(coalitions: List[FrozenSet]) -> str:
+			return r"$\{" + ", ".join(
+				r"\{" + ", ".join(sorted([agent.id for agent in coalition])) + r"\}" for coalition in
+				coalitions) + r"\}$"
+
+		def interpret_possible_inf_value(value: float) -> str:
+			if value == float("inf"):
+				return r"\infty"
+			elif value == float("-inf"):
+				return r"-\infty"
+			else:
+				return str(value)
+
 		def build_size_coalitions_map(
 				subspace_sizes: List[int]
 		) -> Dict[int, Set[FrozenSet[Agent]]]:
@@ -784,6 +803,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 					current_path: List[Dict] = None,  # accumulated path to current node
 					parent_node: Optional[FrozenSet[Agent]] = None,  # parent coalition
 					parent_max_possible: Optional[str] = None,  # max possible value of parent coalition
+					parent_max_possible_math_expression: Optional[str] = None,
 					depth: int = 0  # current depth level
 			):
 				# initialize
@@ -807,6 +827,11 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 
 					edge_label_for_c2p = node_data.get("max_possible_value", "ERROR GETTING EDGE LABEL")
 
+					edge_label_for_c2c_math_expression = parent_max_possible_math_expression if parent_max_possible_math_expression else node_data.get(
+						"parent_max_possible_math_expression ", "ERROR GETTING EDGE LABEL MATH EXPRESSION")
+
+					edge_label_for_c2p_math_expression = node_data.get("max_possible_value_math_expression", "ERROR GETTING EDGE LABEL MATH EXPRESSION")
+
 					branch_path = current_path.copy()
 
 					if parent_node is not None:
@@ -817,6 +842,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 								"depth": depth - 1
 							},
 							"description": edge_label_for_c2c,
+							"description_math": edge_label_for_c2c_math_expression,
 							"to_coalition": {
 								"coalition": coalition,
 								"depth": depth
@@ -849,6 +875,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 							},
 							"description": {
 								"label": edge_label_for_c2p,
+								"label_math": edge_label_for_c2p_math_expression,
 								"current_best_value": node_data.get("current_best_value", "ERROR"),
 								"current_best_structure": node_data.get("current_best_structure", "ERROR"),
 								"current_lower_bound": node_data.get("current_lower_bound", "ERROR")
@@ -862,6 +889,8 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 											 coalition,
 											 node_data.get("max_possible_value",
 														   "ERROR getting max_possible_value of current node"),
+											 node_data.get("max_possible_value_math_expression",
+														   "ERROR getting max_possible_value_math_expression of current node"),
 											 depth + 1)
 
 			if "deeper_search" in search_data and isinstance(search_data["deeper_search"], dict):
@@ -950,7 +979,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 							prune_node_id = "prune"
 							diagram.node(
 								prune_node_id,
-								f"Koniec vyhľadávania tejto vetvy\n"
+								f"Koniec vyhľadávania tejto vetvy\nEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
 							)
 							diagram.edge(from_coalition_id, prune_node_id,
 										 label=description["label"].replace("::", "\n"))
@@ -988,12 +1017,16 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 			return diagram_svg
 
 		subspace_sizes = list(search_data["subspace"])
+		subspace_sizes_index_str = r"{\{" + ", ".join(str(i) for i in subspace_sizes) + r"\}}"
+
+		v_cs_best = r"v(CS^{**})"
+		cs_best = r"CS^{**}"
 
 		size_coalitions_map = build_size_coalitions_map(subspace_sizes)
 
 		paths = get_unique_paths(search_data)
 
-		# ERROR DEBUG
+		# ERROR DEBUG ------------------------------------------------------------------------------------------------------------------------
 		if len(paths) == 0:
 			raise ValueError("No paths found")
 
@@ -1009,17 +1042,84 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 						print(key, value)
 				print("\n")
 			print("END PATH: -----------------------------------\n\n")
-		# ERROR DEBUG
+		# ERROR DEBUG ------------------------------------------------------------------------------------------------------------------------
 
-		diagrams = []
+		searches: List[Dict] = []
 
 		# for all paths, create diagram
-		for path in paths:
+		for path_index, path in enumerate(paths):
 			diagram_svg = create_diagram_for_path(path, subspace_sizes, size_coalitions_map)
-			diagrams.append(diagram_svg)
 
-		title: str = f"# Krok 6: Prehľadávanie podpriestoru $\Pi^N_{{" + r"\{" + ", ".join(
-			str(i) for i in subspace_sizes) + r"\}}$"
+			# based on the types of steps in the path create the description with values gotten from the steps
+			# check if there is a step in the path of type c2t
+			# - if yes, then use the values from the "description" key of the step (result_values, better_than_best_value, better_than_lower_bound)
+
+			path_description = "ERROR: No description found"
+			if any(step["type"] == "c2t" for step in path):
+				# get the individual coalitions in the path
+				coalitions: List[FrozenSet] = [step["from_coalition"]["coalition"] for step in path]
+				resulting_coalition_structure_value = path[-1]["description"]["result_values"][0]
+				resulting_coalition_structure = coalition_structure_from_coalition_nodes(coalitions)
+
+				best_so_far_comparison = r"$v(CS) \gt " + f"{v_cs_best}" + r"\rightarrow" + f"{path[-1]["description"]["better_than_best_value"][1][0]} \gt {interpret_possible_inf_value(path[-1]["description"]["better_than_best_value"][2][0])}" + r"\rightarrow$" + f"{"Áno" if path[-1]["description"]["better_than_best_value"][0] else "Nie"}"
+				best_so_far_comparison_result = (
+					f"""Aktualizuj hodnotu ${cs_best}$ z ${StepCreationService.__parse_to_math_str(path[-1]["description"]["better_than_best_value"][2][1])}$ na ${resulting_coalition_structure}$"""
+					if path[-1]["description"]["better_than_best_value"][0]
+					else f"""Doterajšia najlepšia nájdená koaličná štruktúra ${cs_best} = {StepCreationService.__parse_to_math_str(path[-1]["description"]["better_than_best_value"][2][1])}$ s hodnotou ${v_cs_best} = {path[-1]["description"]["better_than_best_value"][2][0]}$ zostáva nezmenená"""
+				)
+
+				# ERROR TODO
+				lower_bound_comparison = f"$v(CS) \gt LB^* \\rightarrow {resulting_coalition_structure_value} \gt {interpret_possible_inf_value(path[-1]['description']['better_than_lower_bound'][2])} \\rightarrow$ {'Áno' if path[-1]['description']['better_than_lower_bound'][0] else 'Nie'}"
+				lower_bound_comparison_result = (
+					f"""Aktualizuj hodnotu dolnej hranice $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ na $v(CS) = {resulting_coalition_structure_value}$ a vykonaj odstránenie neperspektívnych podpriestorov"""
+					if path[-1]["description"]["better_than_lower_bound"][0]
+					else f"""Dolná hranica $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ zostáva nezmenená"""
+				)
+
+				path_description: str = f"""
+# Priechod ${path_index + 1}$
+Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne:
+
+{coalition_node_path_to_str(coalitions)} $\Rightarrow$ {resulting_coalition_structure}: ${resulting_coalition_structure_value}$
+
+Po zostavení celej koaličnej štruktúry ${resulting_coalition_structure}$ o hodnote ${resulting_coalition_structure_value}$ je treba urobiť následujúce porovnania:
+- Je táto novo nájdená koaličná štruktúra $CS$ lepšia ako najlepšia koaličná štruktúra ${cs_best}$ nájdená algoritmom doteraz?
+  - {best_so_far_comparison}
+    - {best_so_far_comparison_result}
+    
+- Je táto novo nájdená koaličná štruktúra $CS$ lepšia ako dolná hranica $LB^* = {path[-1]["description"]["better_than_lower_bound"][2]}$?
+  - {lower_bound_comparison}
+    - {lower_bound_comparison_result}
+"""
+
+			if any(step["type"] == "c2p" for step in path):
+				# get the individual coalitions in the path
+				coalitions: List[FrozenSet] = [step["from_coalition"]["coalition"] for step in path]
+
+				path_description = f"""
+# Priechod ${path_index + 1}$
+Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne:
+
+Počas priechodu boli navštívené koalície v poradí {coalition_node_path_to_str(coalitions)}. 
+
+Po pridaní každej novej koalície je vyhodnotená podmienka 
+${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < v(CS^{**})"}$, 
+teda či má koaličná štruktúra vytvoriteľná hlbším prehľadávaním potenciál byť lepšia ako doterajšia najlepšia nájdená koaličná štruktúra.
+
+Pri skúmaní poslednej navštívenej koalície podmienka platí. To znamená, že koaličná štruktúra takto zostavená od tohto bodu určite nepresiahne hodnotu
+najlepšej nájdenej koaličnej štruktúry ${cs_best}$. Zmienená podmienka je následujúca
+
+${path[-1]["description"]["label_math"]}$
+"""
+
+			search = {
+				"diagram": diagram_svg,
+				"description": path_description
+			}
+
+			searches.append(search)
+
+		title: str = f"# Krok 6: Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$"
 
 		cs_before_search = search_data["before_search_best_coalition_structure"][0]
 		cs_value_before_search = search_data["before_search_best_coalition_structure"][1]
@@ -1030,8 +1130,8 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 			cs_before_search) if cs_before_search else r"\{\}"
 		cs_after_search_math = StepCreationService.__parse_to_math_str(cs_after_search) if cs_after_search else r"\{\}"
 
-		cs_value_before_search = r"-\infty" if cs_value_before_search == float("-inf") else cs_value_before_search
-		cs_value_after_search = r"-\infty" if cs_value_after_search == float("-inf") else cs_value_after_search
+		cs_value_before_search = interpret_possible_inf_value(cs_value_before_search)
+		cs_value_after_search = interpret_possible_inf_value(cs_value_after_search)
 
 		cs_before_str = f"Pred: ${cs_before_search_math}: {cs_value_before_search}$"
 		cs_after_str = (
@@ -1054,7 +1154,7 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
 		step = StepIPSubspaceSearch(
 			title=title,
 			step_description=step_description,
-			diagrams=diagrams
+			searches=searches
 		)
 
 		return step

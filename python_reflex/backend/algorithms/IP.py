@@ -223,32 +223,37 @@ class IP(Algorithm):
 				max_possible_value = current_structure_value + coalition_value
 				max_possible_value_str_names = f"v({current_structure}) + v({coalition})"
 				max_possible_value_str_values = f"{current_structure_value} + {coalition_value}"
+				max_possible_value_str_names_math_expression = f"v({r"{"}{current_structure}{r"}"}) + v({r"{"}{coalition}{r"}"})"
+
+				# ERROR: COMPLETE THIS WHEN YOU GET BACK
 
 				for i in range(remaining_depth):
 					next_subspace_size = subspace_sizes[subspace_level_depth + 1 + i]
 					max_value = self.integer_partition_table.table[next_subspace_size].max_value
 					max_possible_value += max_value
 					max_possible_value_str_names += f" + Max^{next_subspace_size}"
+					max_possible_value_str_names_math_expression += f" + Max^N_{next_subspace_size}"
 					max_possible_value_str_values += f" + {max_value}"
 
 				max_possible_value_str = f"{max_possible_value_str_names} = {max_possible_value_str_values} = {max_possible_value}"
+				max_possible_value_str_math_expression = f"{max_possible_value_str_names_math_expression} = {max_possible_value_str_values} = {max_possible_value}"
 
 				# ERROR: CHECK THIS FOR VALIDITY
-				# original should only check if it is less -> then prune
-				# if max_possible_value < self.best_value:
-				# 	current_recursion_data[coalition_frozen]["continue"] = False
-				# 	current_recursion_data[coalition_frozen][
-				# 		"max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < v(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
-				# 	continue
-				# current_recursion_data[coalition_frozen]["continue"] = True
-				# current_recursion_data[coalition_frozen][
-				# 	"max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
-				# my version where the condition is extended to less equal
-
-				if max_possible_value <= self.best_value:
+				# ERROR: original should only check if it is less -> then prune
+				if max_possible_value < self.best_value:
 					current_recursion_data[coalition_frozen]["continue"] = False
 					current_recursion_data[coalition_frozen][
-						"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} <= v(CS{r"^{**}"})::{max_possible_value} <= {self.best_value}"
+						"max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < v(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
+
+
+
+					current_recursion_data[coalition_frozen][
+						"max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"\n{max_possible_value} \lt v(CS{r"^{**}"})\n{max_possible_value} \lt {self.best_value}"
+
+
+
+
+
 					current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
 					current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
 					current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
@@ -256,7 +261,21 @@ class IP(Algorithm):
 
 				current_recursion_data[coalition_frozen]["continue"] = True
 				current_recursion_data[coalition_frozen][
-					"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} > v(CS{r"^{**}"})::{max_possible_value} > {self.best_value}"
+					"max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
+
+				# ERROR: my version where the condition is extended to less equal
+				# if max_possible_value <= self.best_value:
+				# 	current_recursion_data[coalition_frozen]["continue"] = False
+				# 	current_recursion_data[coalition_frozen][
+				# 		"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} <= v(CS{r"^{**}"})::{max_possible_value} <= {self.best_value}"
+				# 	current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
+				# 	current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
+				# 	current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
+				# 	continue
+				#
+				# current_recursion_data[coalition_frozen]["continue"] = True
+				# current_recursion_data[coalition_frozen][
+				# 	"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} > v(CS{r"^{**}"})::{max_possible_value} > {self.best_value}"
 
 				new_remaining_agents = available_agents - coalition
 				value, structure = deep_search(
@@ -358,3 +377,4 @@ class IP(Algorithm):
 			coalition_structure.add(frozenset(coalition.agents))
 
 		return self.best_value, coalition_structure
+
