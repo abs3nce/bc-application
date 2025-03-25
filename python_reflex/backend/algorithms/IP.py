@@ -223,7 +223,7 @@ class IP(Algorithm):
 				max_possible_value = current_structure_value + coalition_value
 				max_possible_value_str_names = f"v({current_structure}) + v({coalition})"
 				max_possible_value_str_values = f"{current_structure_value} + {coalition_value}"
-				max_possible_value_str_names_math_expression = f"v({r"{"}{current_structure}{r"}"}) + v({r"{"}{coalition}{r"}"})"
+				max_possible_value_str_names_math_expression = f"v({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
 
 				# ERROR: COMPLETE THIS WHEN YOU GET BACK
 
@@ -244,16 +244,8 @@ class IP(Algorithm):
 					current_recursion_data[coalition_frozen]["continue"] = False
 					current_recursion_data[coalition_frozen][
 						"max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < v(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
-
-
-
 					current_recursion_data[coalition_frozen][
-						"max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"\n{max_possible_value} \lt v(CS{r"^{**}"})\n{max_possible_value} \lt {self.best_value}"
-
-
-
-
-
+						"max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt v(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
 					current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
 					current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
 					current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
@@ -377,4 +369,3 @@ class IP(Algorithm):
 			coalition_structure.add(frozenset(coalition.agents))
 
 		return self.best_value, coalition_structure
-
