@@ -45,9 +45,9 @@ class IP(Algorithm):
         self.best_value: float = float("-inf")
         self.best_structure: set[Coalition] = set()
         self.steps = []
-
         self.search_data = {}
         self.should_prune = False
+        self.current_step = 1
 
     def set_initial_beta(self):
         coalition_structures: list[CoalitionStructure] = []
@@ -76,10 +76,13 @@ class IP(Algorithm):
             coalition_structures_dict[cs] = cs.value()
 
         self.steps.append(StepCreationService.create_ip_initial_beta_step(
+            step=self.current_step,
             nof_agents=self.nof_agents,
             coalition_structures_dict=coalition_structures_dict,
             characteristic_function=self.characteristic_function,
         ))
+
+        self.current_step += 1
 
     def generate_integer_partition_table(self):
         for k in range(1, self.nof_agents + 1):
@@ -92,8 +95,11 @@ class IP(Algorithm):
 
         self.steps.append(
             StepCreationService.create_ip_integer_partition_table_step(
-                self.integer_partition_table.table,
+                step=self.current_step,
+                table=self.integer_partition_table.table,
             ))
+
+        self.current_step += 1
 
     def generate_subspaces(self):
         partitions: list[tuple[int, ...]] = list(
@@ -105,11 +111,14 @@ class IP(Algorithm):
 
         self.steps.append(
             StepCreationService.create_ip_subspace_table_step(
+                step=self.current_step,
                 nof_agents=self.nof_agents,
                 subspace_table=self.subspace_table.table,
                 ip_instance=self
             )
         )
+
+        self.current_step += 1
 
     def set_global_bounds(self):
         self.UB = max(
@@ -119,11 +128,14 @@ class IP(Algorithm):
 
         self.steps.append(
             StepCreationService.create_ip_set_global_bounds_step(
+                step=self.current_step,
                 upper_bound=self.UB,
                 lower_bound=self.LB,
                 subspace_table=self.subspace_table.table
             )
         )
+
+        self.current_step += 1
 
     def prune_unpromising_subspaces(self):
         removed_counter = 0
@@ -149,12 +161,15 @@ class IP(Algorithm):
 
         self.steps.append(
             StepCreationService.create_ip_prune_subspaces_step(
+                step=self.current_step,
                 nof_agents=self.nof_agents, lower_bound=self.LB, subspace_table_before_pruning=copy,
                 subspace_table_after_pruning=self.subspace_table.table,
                 ip_instance=self
             )
         )
         del copy
+
+        self.current_step += 1
 
     def search_subspace(self, subspace_sizes: tuple[int, ...]):
         # ERROR: mechanism for avoiding redundant searching
@@ -346,11 +361,14 @@ class IP(Algorithm):
             pretty_print_search_data(current_search_data, 0)
             self.steps.append(
                 StepCreationService.create_ip_subspace_search_step(
+                    current_step=self.current_step,
                     agents=self.agents,
                     search_data=current_search_data,
                     characteristic_function=self.characteristic_function
                 )
             )
+
+            self.current_step += 1
 
             self.subspace_table.remove_subspace(subspace_sizes)
 

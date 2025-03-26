@@ -293,6 +293,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
 
     @staticmethod
     def create_ip_initial_beta_step(
+            step: int,
             nof_agents: int,
             coalition_structures_dict: [CoalitionStructure, float],
             characteristic_function: dict[frozenset[Agent], float]
@@ -335,7 +336,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
         diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
 
         step_description1 = fr"""
-# Krok 1: Počiatočná $\beta$-hodnota
+# Krok {step}: Počiatočná $\beta$-hodnota
 """
 
         max_coalition = max(characteristic_function.items(), key=lambda x: x[1])
@@ -380,9 +381,10 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
 
     @staticmethod
     def create_ip_integer_partition_table_step(
+            step: int,
             table: Dict[int, IntegerPartition]
     ):
-        title: str = "# Krok 2: Tabuľka koalícií podľa veľkostí"
+        title: str = f"# Krok {step}: Tabuľka koalícií podľa veľkostí"
 
         step_description: str = """
 V následujúcich tabulkách sú uvedené všetky možné koalície agentov $C$ z množiny $N$, rozdelené do skupín $L_i: i \in \{1, 2, \ldots |N|\}$ podľa veľkosti koalície.
@@ -411,11 +413,12 @@ Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kr
 
     @staticmethod
     def create_ip_subspace_table_step(
+            step: int,
             nof_agents: int,
             subspace_table: Dict[Tuple[int, ...], Subspace],
             ip_instance: IP
     ):
-        title: str = "# Krok 3: Podpriestory podľa celočíselného rozkladu"
+        title: str = f"# Krok {step}: Podpriestory podľa celočíselného rozkladu"
 
         integer_partitions_of_nof_agents = list(
             set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(nof_agents)))
@@ -609,11 +612,12 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
 
     @staticmethod
     def create_ip_set_global_bounds_step(
+            step: int,
             upper_bound: float,
             lower_bound: float,
             subspace_table: Dict[Tuple[int, ...], Subspace]
     ):
-        title: str = "# Krok 4: Nastavenie globálnych ohraničení"
+        title: str = f"# Krok {step}: Nastavenie globálnych ohraničení"
 
         ub_string = f"$UB^* = {upper_bound}$"
         lb_string = f"$LB^* = {lower_bound}$"
@@ -647,13 +651,14 @@ Teda pre tento príklad platí, že:
 
     @staticmethod
     def create_ip_prune_subspaces_step(
+            step: int,
             nof_agents: int,
             lower_bound: float,
             subspace_table_before_pruning: Dict[Tuple[int, ...], Subspace],
             subspace_table_after_pruning: Dict[Tuple[int, ...], Subspace],
             ip_instance: IP
     ):
-        title: str = "# Krok 5: Odstránenie neperspektívnych podpriestorov"
+        title: str = f"# Krok {step}: Odstránenie neperspektívnych podpriestorov"
 
         step_description: str = f"""
 V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciáln obsahovať optimálnu koaličnú štruktúru.
@@ -743,6 +748,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 
     @staticmethod
     def create_ip_subspace_search_step(
+            current_step: int,
             agents: FrozenSet[Agent],
             search_data: Dict,
             characteristic_function: Dict[FrozenSet[Agent], float]
@@ -1124,7 +1130,7 @@ Tak isto sa nemení ani aktuálna spodná hranica $LB^* = {path[-1]["description
 
             searches.append(search)
 
-        title: str = f"# Krok 6: Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$"
+        title: str = f"# Krok {current_step}: Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$"
 
         cs_before_search = search_data["before_search_best_coalition_structure"][0]
         cs_value_before_search = search_data["before_search_best_coalition_structure"][1]
