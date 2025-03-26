@@ -47,6 +47,7 @@ class IP(Algorithm):
         self.steps = []
 
         self.search_data = {}
+        self.should_prune = False
 
     def set_initial_beta(self):
         coalition_structures: list[CoalitionStructure] = []
@@ -225,8 +226,6 @@ class IP(Algorithm):
                 max_possible_value_str_values = f"{current_structure_value} + {coalition_value}"
                 max_possible_value_str_names_math_expression = f"v({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
 
-                # ERROR: COMPLETE THIS WHEN YOU GET BACK
-
                 for i in range(remaining_depth):
                     next_subspace_size = subspace_sizes[subspace_level_depth + 1 + i]
                     max_value = self.integer_partition_table.table[next_subspace_size].max_value
@@ -303,7 +302,8 @@ class IP(Algorithm):
                         self.best_structure = best_structure
                         if best_value > self.LB:
                             self.LB = best_value
-                            self.prune_unpromising_subspaces()
+                            # self.prune_unpromising_subspaces()
+                            self.should_prune = True
 
             current_recursion_data["current_best_value"] = best_value
             current_recursion_data["current_best_structure"] = best_structure
@@ -343,18 +343,21 @@ class IP(Algorithm):
 
             value, structure = self.search_subspace(subspace_sizes)
 
+            current_search_data = self.search_data[subspace_sizes]
+            pretty_print_search_data(current_search_data, 0)
+            self.steps.append(
+                StepCreationService.create_ip_subspace_search_step(
+                    agents=self.agents,
+                    search_data=current_search_data,
+                    characteristic_function=self.characteristic_function
+                )
+            )
+
             self.subspace_table.remove_subspace(subspace_sizes)
 
-        # ERROR FIX NEEDED
-        # ERROR the subspace search steps run after all the prunning of subspaces mid search
-        for subspace, search_data in self.search_data.items():
-            pretty_print_search_data(search_data, 0)
-
-            self.steps.append(StepCreationService.create_ip_subspace_search_step(
-                agents=self.agents,
-                search_data=search_data,
-                characteristic_function=self.characteristic_function
-            ))
+            if self.should_prune:
+                self.prune_unpromising_subspaces()
+                self.should_prune = False
 
     def run(self) -> tuple[float, set[frozenset[Agent]]]:
         self.set_initial_beta(),
