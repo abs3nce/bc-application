@@ -790,7 +790,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                 dot):
             for index, size in enumerate(subspace_sizes):
                 with dot.subgraph(name=f"cluster_{size}_{index}") as subgraph:
-                    subgraph.attr(label=f"Coalitions of size {size}")
+                    subgraph.attr(label=f"Koalície veľkosti {size}")
                     for coalition in size_coalitions_map[size]:
                         subgraph.node(coalition_to_graph_id(coalition, index),
                                       coalition_to_graph_label(coalition))
@@ -975,15 +975,18 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                                 )
                                 diagram.edge(from_coalition_id, prune_node_id,
                                              label=description["label"].replace("::", "\n"))
+
+                        # ERROR: fallback
                         else:
+                            raise ValueError(f"Unknown next size: {next_size}")
                             # Fallback if there's no next size (shouldn't normally happen)
-                            prune_node_id = "prune"
-                            diagram.node(
-                                prune_node_id,
-                                f"Koniec vyhľadávania tejto vetvy\nEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
-                            )
-                            diagram.edge(from_coalition_id, prune_node_id,
-                                         label=description["label"].replace("::", "\n"))
+                            # prune_node_id = "prune"
+                            # diagram.node(
+                            #     prune_node_id,
+                            #     f"Koniec vyhľadávania tejto vetvy\nEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+                            # )
+                            # diagram.edge(from_coalition_id, prune_node_id,
+                            #              label=description["label"].replace("::", "\n"))
                     else:
                         # This is a post-evaluation prune (after full coalition structure is evaluated)
                         prune_node_id = "prune"
@@ -996,13 +999,13 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     # Add the current best value and lower bound nodes (common for both prune types)
                     diagram.node(
                         "current_best_value",
-                        "Aktuálna najlepšia hodnota nájdená algoritmom\n"
+                        "Stávajúca najlepšia hodnota nájdená algoritmom\n"
                         f"{str(description['current_best_structure'])}: {description['current_best_value']}"
                     )
 
                     diagram.node(
                         "current_lower_bound",
-                        "Aktuálna dolná hranica\n"
+                        "Stávajúca dolná hranica\n"
                         f"{description['current_lower_bound']}"
                     )
 
@@ -1096,26 +1099,9 @@ Po zostavení celej koaličnej štruktúry ${resulting_coalition_structure}$ o h
             if any(step["type"] == "c2p" for step in path):
                 # get the individual coalitions in the path
                 coalitions: List[FrozenSet] = [step["from_coalition"]["coalition"] for step in path]
-
-                #                 path_description = f"""
-                # # Priechod ${path_index + 1}$
-                # Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne:
-                #
-                # Počas priechodu boli navštívené koalície v poradí {coalition_node_path_to_str(coalitions)}.
-                #
-                # Po pridaní každej novej koalície je vyhodnotená podmienka
-                # ${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < v(CS^{**})"}$,
-                # teda či má koaličná štruktúra vytvoriteľná hlbším prehľadávaním potenciál byť lepšia ako doterajšia najlepšia nájdená koaličná štruktúra.
-                #
-                # Pri skúmaní poslednej navštívenej koalície podmienka platí. To znamená, že koaličná štruktúra takto zostavená od tohto bodu určite nepresiahne hodnotu
-                # najlepšej nájdenej koaličnej štruktúry ${cs_best}$. Zmienená podmienka je následujúca
-                #
-                # ${path[-1]["description"]["label_math"]}$
-                # """
-
                 path_description = f"""
 # Priechod ${path_index + 1}$
-Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne:
+Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne: {coalition_node_path_to_str(coalitions)}
 
 Pre každú pridanú koalíciu do koaličnej štruktúry v rámci tohoto priechodu bola overovaná podmienka minimálnej hodnoty koaličnej štruktúry:
 
@@ -1168,7 +1154,9 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
 - Hodnota $LB^N_I$ pred započatím vyhľadávania a po jeho ukončení:
   - Pred: ${search_data["before_search_lower_bound"]}$ 
   - Po: ${search_data["after_search_lower_bound"]}$
-  {f"- Teda po tomto kroku sa bude opakovať odstraňovanie neperspektívnych podpriestorov" if search_data["after_search_lower_bound"] > search_data["before_search_lower_bound"] else "- Po tomto kroku nie je potrebné opakovať odstraňovanie neperspektívnych podpriestorov nakoľko sa nezmenila hodnota $LB^N_I$"}
+  {f"- Keďže ${search_data["after_search_lower_bound"]} \gt {search_data["before_search_lower_bound"]}$, tak po tomto kroku sa bude opakovať odstraňovanie neperspektívnych podpriestorov."
+        if search_data["after_search_lower_bound"] > search_data["before_search_lower_bound"]
+        else f"- Keďže ${search_data["after_search_lower_bound"]} \leq {search_data["before_search_lower_bound"]}$, tak po tomto kroku nie je potrebné opakovať odstraňovanie neperspektívnych podpriestorov."}
 """
         step = StepIPSubspaceSearch(
             title=title,
