@@ -1121,9 +1121,14 @@ Pre každú pridanú koalíciu do koaličnej štruktúry v rámci tohoto priecho
 
 ${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < v(CS^{**}) \rightarrow \sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} \lt"} {interpret_possible_inf_value(path[-1]["description"]["current_lower_bound"])}$
 
-Ak táto podmienka platí po pridaní koalície $C$ do aktuálne vytváranej koaličnej štruktúry $CS$, to znamená, že od tohto bodu nemá táto koaličná štruktúra $CS$ potenciál byť lepšia ako doterajšia najlepšia nájdená koaličná štruktúra ${cs_best}.
+Ak táto podmienka platí po pridaní koalície $C$ do aktuálne vytváranej koaličnej štruktúry $CS$, to znamená, že od tohto bodu nemá táto koaličná štruktúra $CS$ 
+potenciál byť lepšia ako doterajšia najlepšia nájdená koaličná štruktúra ${cs_best}$. 
 
-${path[-1]["description"]["label_math"]}$
+Táto podmienka nadobúda platnosť pri tomto rozvoji: ${path[-1]["description"]["label_math"]}$. 
+Teda môžeme ukončiť prehľadávanie tejto vetvy a ďalších možných koaličných štruktúr, ktoré by vznikli od tohto bodu.
+
+Doteraz najlepšia koaličná štruktúra ${cs_best}={StepCreationService.parse_to_math_str(path[-1]["description"]["current_best_structure"])}$ s hodnotou ${v_cs_best} = {path[-1]["description"]["current_best_value"]}$ sa nemení.
+Tak isto sa nemení ani aktuálna spodná hranica $LB^* = {path[-1]["description"]["current_lower_bound"]}$.
 """
 
             search = {
