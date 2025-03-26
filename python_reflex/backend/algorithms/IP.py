@@ -302,7 +302,6 @@ class IP(Algorithm):
                         self.best_structure = best_structure
                         if best_value > self.LB:
                             self.LB = best_value
-                            # self.prune_unpromising_subspaces()
                             self.should_prune = True
 
             current_recursion_data["current_best_value"] = best_value
@@ -341,7 +340,7 @@ class IP(Algorithm):
                 self.subspace_table.remove_subspace(subspace_sizes)
                 continue
 
-            value, structure = self.search_subspace(subspace_sizes)
+            self.search_subspace(subspace_sizes)
 
             current_search_data = self.search_data[subspace_sizes]
             pretty_print_search_data(current_search_data, 0)
