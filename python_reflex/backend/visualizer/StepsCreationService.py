@@ -20,6 +20,7 @@ from python_reflex.backend.visualizer.ip.StepIPGlobalBounds import StepIPGlobalB
 from python_reflex.backend.visualizer.ip.StepIPInitialBeta import StepIPInitialBeta
 from python_reflex.backend.visualizer.ip.StepIPIntegerPartitionTable import StepIPIntegerPartitionTable
 from python_reflex.backend.visualizer.ip.StepIPPruneSubspaces import StepIPPruneSubspaces
+from python_reflex.backend.visualizer.ip.StepIPResult import StepIPResult
 from python_reflex.backend.visualizer.ip.StepIPSubspaceSearch import StepIPSubspaceSearch
 from python_reflex.backend.visualizer.ip.StepIPSubspaceTable import StepIPSubspaceTable
 
@@ -97,7 +98,10 @@ class StepCreationService:
                     r"\{" + ", ".join(sorted(agent.id for agent in coalition)) + r"\}" for coalition in value)
 
         # coalition structure representation set[Coalition]
-        if isinstance(value, set) and all(isinstance(coalition, Coalition) for coalition in value):
+        if isinstance(value, (set, list)) and all(isinstance(coalition, Coalition) for coalition in value):
+            if isinstance(value, set):
+                value = sorted(value, key=lambda x: len(x.agents))
+
             if enclose_in_brackets:
                 string = r"\{" + ", ".join(
                     r"\{" + ", ".join(sorted(agent.id for agent in coalition.agents)) + r"\}" for coalition in
@@ -1168,6 +1172,25 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
             title=title,
             step_description=step_description,
             searches=searches
+        )
+
+        return step
+
+    @staticmethod
+    def create_ip_result_step(
+            step: int,
+            best_value: float,
+            best_structure: set[Coalition],
+    ):
+        best_structure_sorted = sorted(best_structure, key=lambda x: len(x.agents))
+
+        step_description = rf"""
+# Krok {step}: Výsledok
+Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
+"""
+
+        step = StepIPResult(
+            step_description=step_description,
         )
 
         return step
