@@ -384,6 +384,14 @@ class IP(Algorithm):
         self.prune_unpromising_subspaces()
         self.search_remaining_subspaces()
 
+        self.steps.append(
+            StepCreationService.create_ip_result_step(
+                step=self.current_step,
+                best_value=self.best_value,
+                best_structure=self.best_structure,
+            )
+        )
+
         coalition_structure = set()
         for coalition in self.best_structure:
             coalition_structure.add(frozenset(coalition.agents))
