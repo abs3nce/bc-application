@@ -152,15 +152,6 @@ class IP(Algorithm):
         self.current_step += 1
 
     def search_subspace(self, subspace_sizes: tuple[int, ...]):
-        # ERROR: mechanism for avoiding redundant searching
-        # ERROR: From the research paper https://ora.ox.ac.uk/objects/uuid:eba10620-ad2c-4165-ab17-68d8cbe21b2d/files/m668a7cb97466e2c307ff7b906ed6f2db
-        # ERROR Here, it should be noted that a straight forward repetition of the aforementioned process would not be
-        # ERROR efficient, because some of the coalition structures will be examined multiple times. For instance,
-        # ERROR every coalition structure {C1, C2, C3} ∈ ΠA
-        # ERROR {2,2,3} will be examined twice, once as {C1, C2, C3} and
-        # ERROR once as {C2, C1, C3} (because in this example we have |C1| = |C2|). For more details on how IP
-        # ERROR avoids such redundant operations, see (Rahwan et al., 2009). NIE JE TO TAM SPOMENUTE --> KONZULTACIA OTAZKA
-
         # this data is bound to the whole search of this supplied subspace
         self.search_data[subspace_sizes] = {
             "subspace": subspace_sizes,  # subspace identifier
