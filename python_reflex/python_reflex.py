@@ -53,7 +53,12 @@ app = rx.App(style=style)
 
 # App router
 app.add_page(index_root(), route="/")
+
 app.add_page(index_calculator_page(), route="/calculator")
+
 app.add_page(index_samples_page(), route="/samples")
 app.add_page(sample_development_page, route="/samples/development")
-app.add_page(learn_page, route="/learn")
+
+app.add_page(learn_page, route="/learn/terms")
+app.add_page(learn_page, route="/learn/dp")
+app.add_page(learn_page, route="/learn/ip")

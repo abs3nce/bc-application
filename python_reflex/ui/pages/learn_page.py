@@ -27,6 +27,14 @@ class AccordionState(rx.State):
             self.current_index -= 1
         print("Prev - Current index:", self.current_index, "Opened items:", self.opened_items)
 
+    @rx.event
+    def route_to_dp(self):
+        return rx.redirect("/learn/dp")
+
+    @rx.event
+    def route_to_ip(self):
+        return rx.redirect("/learn/ip")
+
 
 def learn_page() -> rx.Component:
     return default_layout(
@@ -38,7 +46,7 @@ def learn_page() -> rx.Component:
                         on_click=AccordionState.prev_item,
                     ),
                     rx.box(
-                        rx.text(f"{AccordionState.current_index + 1}/4"),
+                        rx.text(f"{AccordionState.current_index + 1}/5"),
                     ),
                     rx.button(
                         rx.icon("chevron-right"),
@@ -172,10 +180,12 @@ def learn_page() -> rx.Component:
                             ),
                             rx.hstack(
                                 rx.button(
-                                    "Dynamic Programming (DP)"
+                                    "Dynamic Programming (DP)",
+                                    on_click=AccordionState.route_to_dp,
                                 ),
                                 rx.button(
-                                    "Integer Partitioning (IP)"
+                                    "Integer Partitioning (IP)",
+                                    on_click=AccordionState.route_to_ip,
                                 ),
                                 spacing="4"
                             )

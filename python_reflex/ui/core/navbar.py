@@ -24,7 +24,9 @@ def navbar() -> rx.Component:
                     align_items="center",
                 ),
                 rx.hstack(
-                    navbar_link("Teória", "/learn"),
+                    navbar_link("Teória - pojmy", "/learn/terms"),
+                    navbar_link("Teória - DP", "/learn/dp"),
+                    navbar_link("Teória - IP", "/learn/ip"),
                     navbar_link("Riešené príklady", "/samples"),
                     navbar_link("Kalkulačka", "/calculator"),
                     rx.color_mode.button(),
@@ -54,7 +56,9 @@ def navbar() -> rx.Component:
                         rx.icon("menu", size=30)
                     ),
                     rx.menu.content(
-                        rx.menu.item(rx.link("Teória", href="/learn")),
+                        rx.menu.item(rx.link("Teória", href="/learn/terms")),
+                        rx.menu.item(rx.link("Teória - pojmy", href="/learn/terms")),
+                        rx.menu.item(rx.link("Teória - DP", href="/learn/dp")),
                         rx.menu.item(rx.link("Riešené príklady", href="/samples")),
                         rx.menu.item(rx.link("Kalkulačka", href="/calculator")),
                         rx.color_mode.button(),
