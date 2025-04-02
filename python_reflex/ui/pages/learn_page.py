@@ -5,7 +5,7 @@ from python_reflex.ui.core.layout import default_layout
 
 class AccordionState(rx.State):
     current_index: int = 0
-    opened_items: List[str] = ["item_1"]
+    opened_items: rx.Field[List[str]] = rx.field(["item_1"])
 
     @rx.event
     def next_item(self):
