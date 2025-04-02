@@ -2,6 +2,7 @@ import reflex as rx
 
 from .ui.pages.calculator_page import calculator_page
 from .ui.pages.index_page import index_page
+from .ui.pages.learn_page import learn_page
 from .ui.pages.sample_development_page import sample_development_page
 from .ui.pages.samples_page import samples_page
 
@@ -23,8 +24,6 @@ def index_calculator_page() -> rx.Component:
 def index_samples_page() -> rx.Component:
     return samples_page()
 
-
-# App execution entry point
 
 style = {
     "html": {
@@ -51,8 +50,10 @@ style = {
 }
 
 app = rx.App(style=style)
+
 # App router
 app.add_page(index_root(), route="/")
 app.add_page(index_calculator_page(), route="/calculator")
 app.add_page(index_samples_page(), route="/samples")
 app.add_page(sample_development_page, route="/samples/development")
+app.add_page(learn_page, route="/learn")
