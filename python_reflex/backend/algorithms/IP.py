@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 from itertools import combinations
+from typing import Dict, List
 
 from python_reflex.backend.ComputeContext import Algorithm
 from ..UtilityService import UtilityService
@@ -14,14 +15,6 @@ from ..classes.IntegerPartitionTable import IntegerPartitionTable
 from ..classes.Subspace import Subspace
 from ..classes.SubspaceTable import SubspaceTable
 from ..visualizer.StepsCreationService import StepCreationService
-
-DEBUG = True
-
-
-def debug(*args, indent=0):
-    if DEBUG:
-        for arg in args:
-            print("\t\t" * indent + str(arg))
 
 
 def pretty_print_search_data(data, indent=0):
@@ -139,25 +132,12 @@ class IP(Algorithm):
 
     def prune_unpromising_subspaces(self):
         removed_counter = 0
-        original_count = len(self.subspace_table.table)
-
-        debug(
-            f"> IP.prune_unpromising_subspaces(): Pruning subspaces: original count = {original_count}, lower bound = {self.LB}",
-            indent=0)
 
         copy = self.subspace_table.table.copy()
         for subspace_sizes, subspace in copy.items():
             if subspace.max_value < self.LB:
-                debug(f"Pruning subspace {subspace_sizes} with max value {subspace.max_value}", indent=1)
                 self.subspace_table.remove_subspace(subspace_sizes)
                 removed_counter += 1
-            else:
-                debug(f"Keeping subspace {subspace_sizes} with max value {subspace.max_value}", indent=1)
-
-        debug(f"> IP.prune_unpromising_subspaces(): Pruning subspaces: removed count = {removed_counter}", indent=0)
-        debug(
-            f"> IP.prune_unpromising_subspaces(): Pruning subspaces: remaining count = {len(self.subspace_table.table)}",
-            indent=0)
 
         self.steps.append(
             StepCreationService.create_ip_prune_subspaces_step(
@@ -172,15 +152,6 @@ class IP(Algorithm):
         self.current_step += 1
 
     def search_subspace(self, subspace_sizes: tuple[int, ...]):
-        # ERROR: mechanism for avoiding redundant searching
-        # ERROR: From the research paper https://ora.ox.ac.uk/objects/uuid:eba10620-ad2c-4165-ab17-68d8cbe21b2d/files/m668a7cb97466e2c307ff7b906ed6f2db
-        # ERROR Here, it should be noted that a straight forward repetition of the aforementioned process would not be
-        # ERROR efficient, because some of the coalition structures will be examined multiple times. For instance,
-        # ERROR every coalition structure {C1, C2, C3} ∈ ΠA
-        # ERROR {2,2,3} will be examined twice, once as {C1, C2, C3} and
-        # ERROR once as {C2, C1, C3} (because in this example we have |C1| = |C2|). For more details on how IP
-        # ERROR avoids such redundant operations, see (Rahwan et al., 2009). NIE JE TO TAM SPOMENUTE --> KONZULTACIA OTAZKA
-
         # this data is bound to the whole search of this supplied subspace
         self.search_data[subspace_sizes] = {
             "subspace": subspace_sizes,  # subspace identifier
@@ -195,12 +166,18 @@ class IP(Algorithm):
         # alias the current subspace dictionary for use in the deep_search()
         current_recursion_data = self.search_data[subspace_sizes]
 
+        subspace_size_to_indices_map: Dict[int, List[int]] = {}
+        for index, size in enumerate(subspace_sizes):
+            if size not in subspace_size_to_indices_map:
+                subspace_size_to_indices_map[size] = []
+            subspace_size_to_indices_map[size].append(index)
+
         def deep_search(subspace_level_depth: int,
                         available_agents: set[Agent],
                         current_structure: set[Coalition],
                         current_structure_value: float,
                         current_recursion_data: dict,
-                        indent: int = 0,
+                        coalition_by_position,
                         ):
 
             # recursion termination condition
@@ -221,12 +198,30 @@ class IP(Algorithm):
             # initialize values for later use
             best_value = float("-inf")
             best_structure = None
-            target_size = subspace_sizes[subspace_level_depth]  # size of coalitions to try
+            current_coalition_size = subspace_sizes[subspace_level_depth]  # size of coalitions to try
 
-            for coalition in combinations(available_agents, target_size):
+            indices_of_current_size = subspace_size_to_indices_map[current_coalition_size]
+
+            # check if current subspace size already occured and is a repeated size
+            is_repeated_size = len(indices_of_current_size) > 1 and indices_of_current_size[
+                0] != subspace_level_depth
+
+            for coalition in combinations(available_agents, current_coalition_size):
                 coalition = set(coalition)
                 coalition_frozen = frozenset(coalition)
                 coalition_value = self.v(frozenset(coalition))
+
+                if is_repeated_size:
+                    previous_position = 0
+                    for pos in indices_of_current_size:
+                        if pos < subspace_level_depth:
+                            previous_position = pos
+
+                    if previous_position is not None and coalition_by_position[previous_position] is not None:
+                        previous_coalition = coalition_by_position[previous_position]
+                        if min(coalition, key=lambda agent: agent.id).id <= max(previous_coalition,
+                                                                                key=lambda agent: agent.id).id:
+                            continue
 
                 # create new nested dictionary for the currently tried coalition
                 current_recursion_data[coalition_frozen] = {
@@ -252,8 +247,6 @@ class IP(Algorithm):
                 max_possible_value_str = f"{max_possible_value_str_names} = {max_possible_value_str_values} = {max_possible_value}"
                 max_possible_value_str_math_expression = f"{max_possible_value_str_names_math_expression} = {max_possible_value_str_values} = {max_possible_value}"
 
-                # ERROR: CHECK THIS FOR VALIDITY
-                # ERROR: original should only check if it is less -> then prune
                 if max_possible_value < self.best_value:
                     current_recursion_data[coalition_frozen]["continue"] = False
                     current_recursion_data[coalition_frozen][
@@ -269,28 +262,17 @@ class IP(Algorithm):
                 current_recursion_data[coalition_frozen][
                     "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
 
-                # ERROR: my version where the condition is extended to less equal
-                # if max_possible_value <= self.best_value:
-                # 	current_recursion_data[coalition_frozen]["continue"] = False
-                # 	current_recursion_data[coalition_frozen][
-                # 		"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} <= v(CS{r"^{**}"})::{max_possible_value} <= {self.best_value}"
-                # 	current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
-                # 	current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
-                # 	current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
-                # 	continue
-                #
-                # current_recursion_data[coalition_frozen]["continue"] = True
-                # current_recursion_data[coalition_frozen][
-                # 	"max_possible_value"] = max_possible_value_str + f"::{max_possible_value} > v(CS{r"^{**}"})::{max_possible_value} > {self.best_value}"
+                new_coalition_by_position = coalition_by_position.copy()
+                new_coalition_by_position[subspace_level_depth] = coalition
 
                 new_remaining_agents = available_agents - coalition
                 value, structure = deep_search(
-                    subspace_level_depth + 1,
-                    new_remaining_agents,
-                    current_structure.union({Coalition(self, frozenset(coalition))}),
-                    current_structure_value + coalition_value,
-                    current_recursion_data[coalition_frozen]["deeper_search"],
-                    indent + 1
+                    subspace_level_depth=subspace_level_depth + 1,
+                    available_agents=new_remaining_agents,
+                    current_structure=current_structure.union({Coalition(self, frozenset(coalition))}),
+                    current_structure_value=current_structure_value + coalition_value,
+                    current_recursion_data=current_recursion_data[coalition_frozen]["deeper_search"],
+                    coalition_by_position=new_coalition_by_position,
                 )
 
                 current_recursion_data["better_than_branch"] = (
@@ -330,7 +312,7 @@ class IP(Algorithm):
             current_structure=set(),
             current_structure_value=0,
             current_recursion_data=current_recursion_data["deeper_search"],
-            indent=2,
+            coalition_by_position=[None] * len(subspace_sizes),
         )
 
         current_recursion_data["after_search_best_coalition_structure"] = (structure, value)
