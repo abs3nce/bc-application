@@ -1,3 +1,4 @@
+import asyncio
 from typing import List
 import reflex as rx
 
@@ -5,27 +6,32 @@ from python_reflex.ui.components.math_cell import math_cell
 from python_reflex.ui.core.layout import default_layout
 
 
-class AccordionState(rx.State):
+class LearnTermsAccordionState(rx.State):
     current_index: int = 0
     opened_items: rx.Field[List[str]] = rx.field(["item_1"])
 
-    @rx.event
-    def next_item(self):
-        if self.current_index >= 4:
-            return
+    @rx.event(background=True)
+    async def next_item(self):
+        async with self:
+            if self.current_index >= 4:
+                return
 
-        next_item = f"item_{self.current_index + 2}"
-        if next_item not in self.opened_items:
-            self.opened_items = self.opened_items + [next_item]
-            self.current_index += 1
-        print("Next - Current index:", self.current_index, "Opened items:", self.opened_items)
+            next_item = f"item_{self.current_index + 2}"
+            if next_item not in self.opened_items:
+                self.opened_items = self.opened_items + [next_item]
+                self.current_index += 1
+
+        # Add a small delay to allow accordion to expand
+        await asyncio.sleep(0.5)
+        return rx.call_script(
+            f"document.getElementById('{next_item}').scrollIntoView({{block: 'start'}});"
+        )
 
     @rx.event
     def prev_item(self):
         if len(self.opened_items) > 1:
             self.opened_items = self.opened_items[:-1]
             self.current_index -= 1
-        print("Prev - Current index:", self.current_index, "Opened items:", self.opened_items)
 
     @rx.event
     def route_to_dp(self):
@@ -36,21 +42,21 @@ class AccordionState(rx.State):
         return rx.redirect("/learn/ip")
 
 
-def learn_page() -> rx.Component:
+def learn_terms_page() -> rx.Component:
     return default_layout(
         rx.box(
             rx.box(
                 rx.hstack(
                     rx.button(
                         rx.icon("chevron-left"),
-                        on_click=AccordionState.prev_item,
+                        on_click=LearnTermsAccordionState.prev_item,
                     ),
                     rx.box(
-                        rx.text(f"{AccordionState.current_index + 1}/5"),
+                        rx.text(f"{LearnTermsAccordionState.current_index + 1}/5"),
                     ),
                     rx.button(
                         rx.icon("chevron-right"),
-                        on_click=AccordionState.next_item,
+                        on_click=LearnTermsAccordionState.next_item,
                     ),
                     spacing="4",
                 ),
@@ -181,11 +187,11 @@ def learn_page() -> rx.Component:
                             rx.hstack(
                                 rx.button(
                                     "Dynamic Programming (DP)",
-                                    on_click=AccordionState.route_to_dp,
+                                    on_click=LearnTermsAccordionState.route_to_dp,
                                 ),
                                 rx.button(
                                     "Integer Partitioning (IP)",
-                                    on_click=AccordionState.route_to_ip,
+                                    on_click=LearnTermsAccordionState.route_to_ip,
                                 ),
                                 spacing="4"
                             )
@@ -197,7 +203,7 @@ def learn_page() -> rx.Component:
                     collapsible=True,
                     type="multiple",
                     variant="outline",
-                    value=AccordionState.opened_items,
+                    value=LearnTermsAccordionState.opened_items,
                     width="100%",
                 ),
             ),
