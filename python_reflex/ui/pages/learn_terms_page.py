@@ -21,7 +21,6 @@ class LearnTermsAccordionState(rx.State):
                 self.opened_items = self.opened_items + [next_item]
                 self.current_index += 1
 
-        # Add a small delay to allow accordion to expand
         await asyncio.sleep(0.5)
         return rx.call_script(
             f"document.getElementById('{next_item}').scrollIntoView({{block: 'start'}});"

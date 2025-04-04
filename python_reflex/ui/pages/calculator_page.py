@@ -19,8 +19,8 @@ def calculator_page() -> rx.Component:
             rx.button(
                 "Naspäť na charakteristickú funkciu",
                 position="fixed",
-                bottom="20px",
-                right="20px",
+                bottom="2em",
+                right="2em",
                 on_click=rx.scroll_to("data_editor"),
             ),
             spacing="5",
