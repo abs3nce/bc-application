@@ -339,7 +339,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
         diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
         diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
 
-        step_description1 = fr"""
+        title = fr"""
 # Krok {step}: Počiatočná $\beta$-hodnota
 """
 
@@ -348,7 +348,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
             max_coalition[0]) + r") = " + str(
             max_coalition[1]) + r"$"
 
-        step_description2 = rf"""
+        step_description1 = rf"""
 ## Horná hranica optimálnej koaličnej štruktúry 
 Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\
 Predbežný odhad hodnoty je potom ${nof_agents} \times {max_coalition[1]} = {nof_agents * max_coalition[1]}$ a to je teda aj horná hranica hodnoty optimálnej koaličnej štruktúry.
@@ -367,7 +367,7 @@ Predbežný odhad hodnoty je potom ${nof_agents} \times {max_coalition[1]} = {no
         fraction = r"$\frac{1}{\beta} = \frac{1}{" + str(nof_agents) + r"}$"
         fraction2 = r"$\frac{1}{" + str(nof_agents) + r"} \times" + str(nof_agents * max_coalition[1]) + r"$"
 
-        step_description3 = fr"""
+        step_description2 = fr"""
 ## Čo znamená $\beta$-hodnota?
 Počiatočná hodnota $\beta = |N| \rightarrow \beta = {nof_agents}$\
 Po preskúmaní týchto {len(list(coalition_structures_dict.keys()))} koaličných štruktúr v prvých dvoch poschodiach grafu koaličných štruktúr zistíme, že najvyššiu hodnotu má štruktúra ${StepCreationService.parse_to_math_str(max_structure[0])}$ s hodnotou ${max_structure[1]}$.\
@@ -375,9 +375,9 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
 """
 
         step = StepIPInitialBeta(
+            title=title,
             step_description1=step_description1,
             step_description2=step_description2,
-            step_description3=step_description3,
             diagram_svg=diagram_svg
         )
 

@@ -8,17 +8,6 @@ class StepIPSubspaceTable(BaseStep):
     step_description: str
     diagram_svg: str
 
-    def dict(self, *args, **kwargs):
-        return (
-                super().dict(*args, **kwargs)
-                | {
-                    "type": self.type,
-                    "title": self.title,
-                    "step_description": self.step_description,
-                    "diagram_svg": self.diagram_svg,
-                }
-        )
-
     type: str = "StepIPSubspaceTable"
 
     def render(self) -> rx.Component:

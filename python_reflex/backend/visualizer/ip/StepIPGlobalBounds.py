@@ -10,17 +10,6 @@ class StepIPGlobalBounds(BaseStep):
     step_description: str
     data_table: List[Tuple[str, str, str]]
 
-    def dict(self, *args, **kwargs):
-        return (
-                super().dict(*args, **kwargs)
-                | {
-                    "type": self.type,
-                    "title": self.title,
-                    "step_description": self.step_description,
-                    "data_table": self.data_table,
-                }
-        )
-
     type: str = "StepIPGlobalBounds"
 
     def render(self) -> rx.Component:

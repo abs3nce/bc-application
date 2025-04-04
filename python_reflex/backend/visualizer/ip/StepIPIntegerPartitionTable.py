@@ -10,16 +10,6 @@ class StepIPIntegerPartitionTable(BaseStep):
     step_description: str
     table: Dict[int, Tuple[Dict[str, str], str, str]]
 
-    def dict(self, *args, **kwargs):
-        return (
-                super().dict(*args, **kwargs)
-                | {
-                    "type": self.type,
-                    "title": self.title,
-                    "step_description": self.step_description,
-                }
-        )
-
     type: str = "StepIPIntegerPartitionTable"
 
     def render(self) -> rx.Component:

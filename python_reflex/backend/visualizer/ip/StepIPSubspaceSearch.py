@@ -10,17 +10,6 @@ class StepIPSubspaceSearch(BaseStep):
 	step_description: str
 	searches: List[Dict]
 
-	def dict(self, *args, **kwargs):
-		return (
-				super().dict(*args, **kwargs)
-				| {
-					"type": self.type,
-					"title": self.title,
-					"step_description": self.step_description,
-					"searches": self.searches
-				}
-		)
-
 	type: str = "StepIPSubspaceSearch"
 
 	def render(self) -> rx.Component:

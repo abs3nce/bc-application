@@ -1,22 +1,11 @@
 import reflex as rx
 
-from python_reflex.backend.UtilityService import UtilityService
 from python_reflex.ui.components.visualizer import BaseStep
 
 
 class StepDPReconstruction(BaseStep):
     step_description: str
     data_table: list[tuple[str, list[str], str, str]]
-
-    def dict(self, *args, **kwargs):
-        return (
-                super().dict(*args, **kwargs)
-                | {
-                    "step_description": self.step_description,
-                    "data_table": UtilityService.recursive_serialization(self.data_table),
-                    "type": self.type,
-                }
-        )
 
     type: str = "StepDPReconstruction"
 
