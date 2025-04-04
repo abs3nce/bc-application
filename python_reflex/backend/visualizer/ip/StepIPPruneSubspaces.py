@@ -12,7 +12,6 @@ class StepIPPruneSubspaces(BaseStep):
 
     def render(self) -> rx.Component:
         return rx.box(
-            rx.markdown(self.title),
             rx.markdown(self.step_description),
             rx.html(f"""
             <div style="width=100%">{self.diagram_svg}</div>

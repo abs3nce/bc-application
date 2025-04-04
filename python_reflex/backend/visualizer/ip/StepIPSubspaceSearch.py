@@ -14,7 +14,6 @@ class StepIPSubspaceSearch(BaseStep):
 
 	def render(self) -> rx.Component:
 		return rx.box(
-			rx.markdown(self.title),
 			rx.markdown(self.step_description),
 			rx.vstack(
 				rx.foreach(

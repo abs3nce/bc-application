@@ -187,6 +187,8 @@ class DataEditorState(rx.State):
         # pass the steps to the visualizer component's state
         visualizer_state = await self.get_state(VisualizerState)
         visualizer_state.steps = context.algorithm.steps
+        visualizer_state.reset_steps()
+
 
         return rx.toast.info("Dáta boli úspešne odoslané vizualizéru")
 

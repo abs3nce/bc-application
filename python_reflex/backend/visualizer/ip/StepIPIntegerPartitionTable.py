@@ -15,7 +15,6 @@ class StepIPIntegerPartitionTable(BaseStep):
     def render(self) -> rx.Component:
         return rx.box(
             rx.vstack(
-                rx.markdown(self.title),
                 rx.markdown(self.step_description),
 
                 rx.hstack(

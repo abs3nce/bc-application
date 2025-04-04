@@ -13,7 +13,23 @@ class StepIPInitialBeta(BaseStep):
 
     def render(self) -> rx.Component:
         return rx.box(
-            rx.markdown(self.title),
+            rx.accordion.root(
+                rx.accordion.item(
+                    header=rx.heading("Teória ku tomuto kroku"),
+                    content=rx.box(
+                        rx.markdown(
+                            """
+                            ## Testing theory title
+                            
+                            theory description
+                            """
+                        )
+                    ),
+                ),
+                variant="surface",
+                collapsible=True
+            ),
+
             rx.markdown(self.step_description1),
             rx.html(f"""
             <div style="width=100%">{self.diagram_svg}</div>

@@ -14,7 +14,6 @@ class StepDPReconstruction(BaseStep):
         return rx.box(
             rx.flex(
                 rx.box(
-                    rx.markdown(self.title),
                     rx.markdown(self.step_description),
                     width="40%"
                 ),
