@@ -340,7 +340,7 @@ class IP(Algorithm):
             self.search_subspace(subspace_sizes)
 
             current_search_data = self.search_data[subspace_sizes]
-            pretty_print_search_data(current_search_data, 0)
+            # pretty_print_search_data(current_search_data, 0)
             self.steps.append(
                 StepCreationService.create_ip_subspace_search_step(
                     current_step=self.current_step,

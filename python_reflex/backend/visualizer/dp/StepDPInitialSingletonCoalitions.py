@@ -4,6 +4,7 @@ from python_reflex.ui.components.visualizer import BaseStep
 
 
 class StepDPInitialSingletonCoalitions(BaseStep):
+    title: str
     step_description: str
     data_table: list[tuple[str, list[str], str, str]]
 
@@ -13,6 +14,7 @@ class StepDPInitialSingletonCoalitions(BaseStep):
         return rx.box(
             rx.flex(
                 rx.box(
+                    rx.markdown(self.title),
                     rx.markdown(self.step_description),
                     width="40%"
                 ),
@@ -27,8 +29,6 @@ class StepDPInitialSingletonCoalitions(BaseStep):
                             )
                         ),
                         rx.table.body(
-                            # TODO: add color highlight to the last row's key values
-                            # probably will be done via changing the data to a tuple of data and flags
                             rx.foreach(
                                 iterable=self.data_table[:-1],
                                 render_fn=lambda item: rx.table.row(

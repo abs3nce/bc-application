@@ -4,6 +4,7 @@ from python_reflex.ui.components.visualizer import BaseStep
 
 
 class StepDPReconstruction(BaseStep):
+    title: str
     step_description: str
     data_table: list[tuple[str, list[str], str, str]]
 
@@ -13,6 +14,7 @@ class StepDPReconstruction(BaseStep):
         return rx.box(
             rx.flex(
                 rx.box(
+                    rx.markdown(self.title),
                     rx.markdown(self.step_description),
                     width="40%"
                 ),

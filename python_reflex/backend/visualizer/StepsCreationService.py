@@ -79,7 +79,7 @@ class StepCreationService:
     @staticmethod
     def parse_to_math_str(value, enclose_in_brackets: bool = True, extra_brackets: bool = False) -> str:
         string: str = ""
-        # coalition representation frozenset[Agent]
+        # coalition representation frozenset[Agent] or set[Agent]
         if isinstance(value, (frozenset, set)) and all(isinstance(agent, Agent) for agent in value):
             if enclose_in_brackets:
                 string = r"\{" + ", ".join(sorted(agent.id for agent in value)) + r"\}"
@@ -97,8 +97,9 @@ class StepCreationService:
                 string = ", ".join(
                     r"\{" + ", ".join(sorted(agent.id for agent in coalition)) + r"\}" for coalition in value)
 
-        # coalition structure representation set[Coalition]
+        # coalition structure representation set[Coalition] or list[Coalition]
         if isinstance(value, (set, list)) and all(isinstance(coalition, Coalition) for coalition in value):
+            # sort
             if isinstance(value, set):
                 value = sorted(value, key=lambda x: len(x.agents))
 
@@ -115,6 +116,12 @@ class StepCreationService:
         return string
 
     @staticmethod
+    def diagram_width_fix(svg: str):
+        svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', svg)
+        svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', svg)
+        return svg
+
+    @staticmethod
     def create_dp_initial_singleton_coalitions_step(
             step_number: int,
             f_table: dict[frozenset[Agent], float],
@@ -124,8 +131,8 @@ class StepCreationService:
     ):
         splits_table_cleaned = StepCreationService.__splits_table_remove_duplicates(splits_table)
 
+        title: str = f"# Krok {step_number}: Vyhodnotenie jednočlenných koalícií"
         step_description: str = rf"""
-# Krok {step_number}: Vyhodnotenie jednočlenných koalícií
 Aktuálne spracovávaná koalícia: ${StepCreationService.parse_to_math_str(list(f_table.items())[-1][0])}$\
 Hodnota aktuálne spracovávanej koalície: $v({StepCreationService.parse_to_math_str(list(f_table.items())[-1][0])}) = {characteristic_function.get(list(f_table.items())[-1][0], 'N/A')}$
 # Rozhodnutie:
@@ -143,12 +150,10 @@ Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koal�
         )
 
         step = StepDPInitialSingletonCoalitions(
+            title=title,
             step_description=step_description,
             data_table=data_table_str
         )
-
-        print(
-            "> StepCreationService.create_dp_initial_singleton_coalitions_step(): Step created and added to steps")
 
         return step
 
@@ -204,8 +209,8 @@ Teda:
 - do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.parse_to_math_str(current_coalition)}$ je optimálne ponechať v pôvodnej koaličnej štruktúre ${StepCreationService.parse_to_math_str(best_coalition_structure)}$, teda <span style="color:#0099FF">$t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(best_coalition_structure)}$</span>.
 """
 
+        title: str = f"# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rozdelení"
         step_description = rf"""
-# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rozdelení
 Aktuálne spracovávaná koalícia: ${StepCreationService.parse_to_math_str(current_coalition)}$\
 Hodnota aktuálne spracovávanej koalície: $v({StepCreationService.parse_to_math_str(current_coalition)}) = {characteristic_function.get(current_coalition, 'N/A')}$\
 Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
@@ -223,11 +228,10 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
         )
 
         step = StepDPSplitsAndValues(
+            title=title,
             step_description=step_description,
             data_table=data_table_str
         )
-
-        print("> StepCreationService.create_dp_splits_and_values_step(): Step created and added to steps")
 
         return step
 
@@ -252,9 +256,11 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
             # keep
             resolution = f"V tabulke $t$ bol nájdený záznam o ponechaní koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(current_coalition, extra_brackets=True)}$. Preto zostáva koaličná štruktúra ${StepCreationService.parse_to_math_str(new_coalition_structure)}$ nedotknutá"
 
+        title=f"# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry"
         step_description: str = rf"""
-# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry
-Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition_structure)}$\ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition)} \in {StepCreationService.parse_to_math_str(current_coalition_structure)}$ # Rozhodnutie:
+Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition_structure)}$\
+Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition)} \in {StepCreationService.parse_to_math_str(current_coalition_structure)}$
+# Rozhodnutie:
 {resolution}
 """
         splits_table = StepCreationService.__splits_table_remove_duplicates(splits_table)
@@ -267,11 +273,10 @@ Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(
         )
 
         step = StepDPReconstruction(
+            title=title,
             step_description=step_description,
             data_table=data_table_str
         )
-
-        print("> StepCreationService.create_dp_reconstruction_step(): Step created and added to steps")
 
         return step
 
@@ -282,16 +287,15 @@ Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(
             optimal_coalition_structure: set[frozenset[Agent]],
     ):
 
+        title: str = f"# Krok {step}: Výsledok"
         step_description = rf"""
-# Krok {step}: Výsledok
 Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(optimal_coalition_structure)}$  s optimálnou hodnotou ${optimal_value}$
 """
 
         step = StepDPResult(
+            title=title,
             step_description=step_description,
         )
-
-        print("> StepCreationService.create_dp_result_step(): Step created and added to steps")
 
         return step
 
@@ -310,9 +314,6 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
                 "rankdir": "TB",
             }
         )
-
-        for cs in coalition_structures_dict.items():
-            print(cs[0], cs[1])
 
         # nodes
         for coalition_structure in coalition_structures_dict.items():
@@ -335,9 +336,7 @@ Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.
 
         # render
         diagram_svg = dot.pipe(format='svg').decode("utf-8")
-
-        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
-        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+        diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
 
         title = fr"""
 # Krok {step}: Počiatočná $\beta$-hodnota
@@ -602,9 +601,7 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
                      shape="oval")
 
         diagram_svg = dot.pipe(format='svg').decode("utf-8")
-
-        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
-        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+        diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
 
         step = StepIPSubspaceTable(
             title=title,
@@ -739,8 +736,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
         add_nodes_to_dot(prunned_subspace_coalition_structure_map, style="oval", color="red")
 
         diagram_svg = dot.pipe(format='svg').decode("utf-8")
-        diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
-        diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+        diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
 
         step = StepIPPruneSubspaces(
             title=title,
@@ -1025,8 +1021,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     raise ValueError(f"Unknown subspace search step type: {step_type}")
 
             diagram_svg = diagram.pipe(format='svg').decode("utf-8")
-            diagram_svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"', '', diagram_svg)
-            diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 width="100%" height="auto" viewBox="0 0 1000 1000"', diagram_svg)
+            diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
 
             return diagram_svg
 
@@ -1040,23 +1035,21 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
 
         paths = get_unique_paths(search_data)
 
-        # ERROR DEBUG ------------------------------------------------------------------------------------------------------------------------
         if len(paths) == 0:
             raise ValueError("No paths found")
 
-        for path in paths:
-            print("PATH START: ---------------------------------")
-            for step in path:
-                for key, value in step.items():
-                    if isinstance(value, dict):
-                        print(key)
-                        for k, v in value.items():
-                            print("\t", k, v)
-                    else:
-                        print(key, value)
-                print("\n")
-            print("END PATH: -----------------------------------\n\n")
-        # ERROR DEBUG ------------------------------------------------------------------------------------------------------------------------
+        # for path in paths:
+        #     print("PATH START: ---------------------------------")
+        #     for step in path:
+        #         for key, value in step.items():
+        #             if isinstance(value, dict):
+        #                 print(key)
+        #                 for k, v in value.items():
+        #                     print("\t", k, v)
+        #             else:
+        #                 print(key, value)
+        #         print("\n")
+        #     print("END PATH: -----------------------------------\n\n")
 
         searches: List[Dict] = []
 
