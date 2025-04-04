@@ -256,7 +256,7 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
             # keep
             resolution = f"V tabulke $t$ bol nájdený záznam o ponechaní koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(current_coalition, extra_brackets=True)}$. Preto zostáva koaličná štruktúra ${StepCreationService.parse_to_math_str(new_coalition_structure)}$ nedotknutá"
 
-        title=f"# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry"
+        title = f"# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry"
         step_description: str = rf"""
 Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition_structure)}$\
 Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition)} \in {StepCreationService.parse_to_math_str(current_coalition_structure)}$
@@ -809,7 +809,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     current_path: List[Dict] = None,  # accumulated path to current node
                     parent_node: Optional[FrozenSet[Agent]] = None,  # parent coalition
                     parent_max_possible: Optional[str] = None,  # max possible value of parent coalition
-                    parent_max_possible_math_expression: Optional[str] = None,
+                    parent_max_possible_math_expression: Optional[str] = None, # max possible value math version of parent coalition
                     depth: int = 0  # current depth level
             ):
                 # initialize
@@ -959,19 +959,15 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     description = step["description"]
                     from_coalition_id = coalition_to_graph_id(from_coalition["coalition"], from_coalition["depth"])
 
-                    # Determine if this is a mid-search prune or post-evaluation prune
-                    # If the depth is less than the number of subspace sizes, it means we haven't
-                    # completed building the full coalition structure yet (mid-search pruning)
                     is_mid_search_prune = from_coalition["depth"] < len(subspace_sizes) - 1
 
                     if is_mid_search_prune:
-                        # This is a prune before visiting all coalitions
-                        # Find the next subspace size where the search would go
+                        # prune node before visiting coalitions in next cluster
                         next_depth = from_coalition["depth"] + 1
                         next_size = subspace_sizes[next_depth] if next_depth < len(subspace_sizes) else None
 
                         if next_size is not None:
-                            # Create a prune node inside the subgraph of the next size coalitions
+                            # create prune node in next cluster
                             prune_node_id = f"prune_{from_coalition_id}"
                             with diagram.subgraph(name=f"cluster_{next_size}_{next_depth}") as subgraph:
                                 subgraph.attr(label=f"Coalitions of size {next_size}")
@@ -982,19 +978,10 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                                 diagram.edge(from_coalition_id, prune_node_id,
                                              label=description["label"].replace("::", "\n"))
 
-                        # ERROR: fallback
                         else:
                             raise ValueError(f"Unknown next size: {next_size}")
-                            # Fallback if there's no next size (shouldn't normally happen)
-                            # prune_node_id = "prune"
-                            # diagram.node(
-                            #     prune_node_id,
-                            #     f"Koniec vyhľadávania tejto vetvy\nEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
-                            # )
-                            # diagram.edge(from_coalition_id, prune_node_id,
-                            #              label=description["label"].replace("::", "\n"))
                     else:
-                        # This is a post-evaluation prune (after full coalition structure is evaluated)
+                        # post-evaluation prune (full coalition structure evaluated)
                         prune_node_id = "prune"
                         diagram.node(
                             prune_node_id,
@@ -1002,7 +989,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                         )
                         diagram.edge(from_coalition_id, prune_node_id, label=description["label"].replace("::", "\n"))
 
-                    # Add the current best value and lower bound nodes (common for both prune types)
+                    # current best value and lower bound nodes
                     diagram.node(
                         "current_best_value",
                         "Stávajúca najlepšia hodnota nájdená algoritmom\n"
@@ -1057,13 +1044,8 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
         for path_index, path in enumerate(paths):
             diagram_svg = create_diagram_for_path(path, subspace_sizes, size_coalitions_map)
 
-            # based on the types of steps in the path create the description with values gotten from the steps
-            # check if there is a step in the path of type c2t
-            # - if yes, then use the values from the "description" key of the step (result_values, better_than_best_value, better_than_lower_bound)
-
             path_description = "ERROR: No description found"
             if any(step["type"] == "c2t" for step in path):
-                # get the individual coalitions in the path
                 coalitions: List[FrozenSet] = [step["from_coalition"]["coalition"] for step in path]
                 resulting_coalition_structure_value = path[-1]["description"]["result_values"][0]
                 resulting_coalition_structure = coalition_structure_from_coalition_nodes(coalitions)
@@ -1075,7 +1057,6 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     else f"""Doterajšia najlepšia nájdená koaličná štruktúra ${cs_best} = {StepCreationService.parse_to_math_str(path[-1]["description"]["better_than_best_value"][2][1])}$ s hodnotou ${v_cs_best} = {path[-1]["description"]["better_than_best_value"][2][0]}$ zostáva nezmenená"""
                 )
 
-                # ERROR TODO
                 lower_bound_comparison = f"$v(CS) \gt LB^* \\rightarrow {resulting_coalition_structure_value} \gt {interpret_possible_inf_value(path[-1]['description']['better_than_lower_bound'][2])} \\rightarrow$ {'Áno' if path[-1]['description']['better_than_lower_bound'][0] else 'Nie'}"
                 lower_bound_comparison_result = (
                     f"""Aktualizuj hodnotu dolnej hranice $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ na $v(CS) = {resulting_coalition_structure_value}$ a vykonaj odstránenie neperspektívnych podpriestorov"""
@@ -1100,7 +1081,6 @@ Po zostavení celej koaličnej štruktúry ${resulting_coalition_structure}$ o h
 """
 
             if any(step["type"] == "c2p" for step in path):
-                # get the individual coalitions in the path
                 coalitions: List[FrozenSet] = [step["from_coalition"]["coalition"] for step in path]
                 path_description = f"""
 # Priechod ${path_index + 1}$
