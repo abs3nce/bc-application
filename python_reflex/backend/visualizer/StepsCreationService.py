@@ -661,11 +661,27 @@ Teda pre tento príklad platí, že:
     ):
         title: str = f"# Krok {step}: Odstránenie neperspektívnych podpriestorov"
 
-        step_description: str = f"""
-V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciáln obsahovať optimálnu koaličnú štruktúru.
+        if len(subspace_table_after_pruning) == 0:
+            step_description = f"""
+V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
 Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
-V grafe nižšie sú tieto podpriestory označené červenou farbou.
+
+Aktuálny stav je taký, že už neexistujú prehľadateľné podpriestory, ktoré by sa algoritmus mohol pokúsiť odstrániť alebo prehľadať.
 """
+            step = StepIPPruneSubspaces(
+                title=title,
+                step_description=step_description,
+                diagram_svg=""
+            )
+
+            return step
+
+        else:
+            step_description: str = f"""
+            V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
+            Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
+            V grafe nižšie sú tieto podpriestory označené červenou farbou.
+            """
 
         # difference between before and after prunning
         prunned_subspaces: List[Tuple[Tuple[int, ...], Subspace]] = [
@@ -809,7 +825,8 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     current_path: List[Dict] = None,  # accumulated path to current node
                     parent_node: Optional[FrozenSet[Agent]] = None,  # parent coalition
                     parent_max_possible: Optional[str] = None,  # max possible value of parent coalition
-                    parent_max_possible_math_expression: Optional[str] = None, # max possible value math version of parent coalition
+                    parent_max_possible_math_expression: Optional[str] = None,
+                    # max possible value math version of parent coalition
                     depth: int = 0  # current depth level
             ):
                 # initialize
@@ -1157,12 +1174,13 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
     ):
         best_structure_sorted = sorted(best_structure, key=lambda x: len(x.agents))
 
+        title = f"# Krok {step}: Výsledok"
         step_description = rf"""
-# Krok {step}: Výsledok
 Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
 """
 
         step = StepIPResult(
+            title=title,
             step_description=step_description,
         )
 
