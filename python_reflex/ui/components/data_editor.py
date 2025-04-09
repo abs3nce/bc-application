@@ -162,8 +162,6 @@ class DataEditorState(rx.State):
 
     @rx.event(background=True)
     async def handle_submit(self, form_data: dict):
-        from python_reflex.ui.pages.calculator_page import CalculatorPageState
-
         # check if data is valid
         validation_error = self.validate_form_data_values(form_data)
         if validation_error:
