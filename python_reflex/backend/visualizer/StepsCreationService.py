@@ -289,7 +289,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
 
         title: str = f"# Krok {step}: Výsledok"
         step_description = rf"""
-Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(optimal_coalition_structure)}$  s optimálnou hodnotou ${optimal_value}$
+# Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(optimal_coalition_structure)}$  s optimálnou hodnotou ${optimal_value}$
 """
 
         step = StepDPResult(
@@ -1141,7 +1141,7 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
 
         title = f"# Krok {step}: Výsledok"
         step_description = rf"""
-Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
+# Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
 """
 
         step = StepIPResult(

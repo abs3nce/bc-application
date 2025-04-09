@@ -62,7 +62,7 @@ class StepIPInitialBeta(BaseStep):
                     ),
                 ),
                 collapsible=True,
-                variant="surface"
+                variant="classic"
             ),
 
             rx.markdown(self.step_description1),

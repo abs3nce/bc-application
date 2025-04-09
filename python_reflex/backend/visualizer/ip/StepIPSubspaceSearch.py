@@ -73,7 +73,7 @@ class StepIPSubspaceSearch(BaseStep):
                     )
                 ),
                 collapsible=True,
-                variant="surface",
+                variant="classic",
                 width="100%"
             ),
             rx.markdown(self.step_description),

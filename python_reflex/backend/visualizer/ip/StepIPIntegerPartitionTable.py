@@ -45,7 +45,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                             )
                         ),
                     ),
-                    variant="surface",
+                    variant="classic",
                     collapsible=True,
                     width="100%"
                 ),
