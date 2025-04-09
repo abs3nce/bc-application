@@ -2,6 +2,7 @@ from typing import Dict, Tuple
 
 import reflex as rx
 
+from python_reflex.ui.components.content_block import content_block
 from python_reflex.ui.components.visualizer import BaseStep
 
 
@@ -15,6 +16,39 @@ class StepIPIntegerPartitionTable(BaseStep):
     def render(self) -> rx.Component:
         return rx.box(
             rx.vstack(
+                rx.accordion.root(
+                    rx.accordion.item(
+                        header=rx.heading("Teória ku tomuto kroku"),
+                        content=rx.box(
+                            rx.markdown(
+                                """
+                                ## Výpočet hraníc jednotlivých veľkostí koalícií
+                                
+                                V tomto kroku sa vypočítajú hranicové hodnoty $Max^N_i$ a $Avg^N_i$ pre jednotlivé veľkosti koalícií $i \\in \{1, 2, \\ldots |N|\}$. 
+                                Na základe týchto hodnôt sa budú v môcť vypočítať ohodnotenia pre jednotlivé podpriestory stavového priestoru v ďalšom kroku.
+                                
+                                Hodnoty $Max^N_i$ a $Avg^N_i$ vyjadrujú maximálnu a priemernú hodnotu koalície $C$ o veľkosti $i$. Ich výpočet je realizovaný pomocou následujúcich vzorcov:
+                                - $Max^N_i = max_{C \\subseteq N: |C| = i} v(C)$, teda $Max^N_i$ je hodnotou maximálnej koalície $C$ o veľkosti $i$.
+                                - $Avg^N_i = \\frac{1}{i} \\sum_{C \\subseteq N: |C| = i} v(C)$, teda $Avg^N_i$ je priemernou hodnotou koalície $C$ o veľkosti $i$.
+                                
+                                V nadviazaní na príklad z prechádzajúceho kroku, kde $N = \{a,b,c,d\}$ a charakteristická funkcia $v(C)$:
+                                
+                                | $C$   | $\{a\}$ | $\{b\}$ | $\{c\}$ | $\{d\}$ | $\{a, b\}$ | $\{a, c\}$ | $\{a, d\}$ | $\{b, c\}$ | $\{b, d\}$ | $\{c, d\}$ | $\{a, b, c\}$ | $\{a, b, d\}$ | $\{a, c, d\}$ | $\{b, c, d\}$ | $\{a, b, c, d\}$ |
+                                |-------|---------|---------|---------|---------|------------|------------|------------|------------|------------|------------|----------------|----------------|----------------|----------------|------------------|
+                                | $v(C)$| $30$     | $40$     | $25$     | $45$     | $50$       | $60$        | $80$        | $55$        | $70$        | $80$      | $90$          | $120$          | $100$            | $115$            | $140$             |                            
+                                
+                                sú vypočítané hodnoty $Max^N_i$ a $Avg^N_i$ zobrazené v následujúcej tabulke:
+                                
+                                ![tabulka](/integer_partition_max_avg.svg)
+                                
+                                """
+                            )
+                        ),
+                    ),
+                    variant="surface",
+                    collapsible=True,
+                    width="100%"
+                ),
                 rx.markdown(self.step_description),
 
                 rx.hstack(
@@ -25,7 +59,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                 rx.table.header(
                                     rx.table.row(
                                         rx.table.column_header_cell(
-                                            rx.markdown(f"Koalície $C$ v skupine $L_{partition_pair[0]}$")),
+                                            rx.markdown(f"Koalícia $C: |C| ={partition_pair[0]}$")),
                                         rx.table.column_header_cell(rx.markdown("Hodnota $v(C)$"))
                                     )
                                 ),

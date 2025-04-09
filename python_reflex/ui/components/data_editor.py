@@ -52,8 +52,6 @@ class DataEditorState(rx.State):
             self.handle_generate_table()
             return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť aspoň 2 a najviac 26")
 
-        print("> DataEditor: Generating table for", self.nof_agents, "agents")
-
         combinations = UtilityService.generate_combinations(self.nof_agents)
         self.agents_combinations = combinations
 
@@ -67,7 +65,7 @@ class DataEditorState(rx.State):
             for size, same_size_coalitions in combinations.items()
         }
 
-        print("> DataEditor: Generated default characteristic function", self.characteristic_function)
+        return rx.toast.info(f"Charakteristická funkcia pre {self.nof_agents} agentov vygenerovaná")
 
     @rx.event
     def handle_generate_table_with_value_function(self, nof_agents: int, coalition_values: dict[str, str]):
@@ -87,8 +85,6 @@ class DataEditorState(rx.State):
             for size, same_size_coalitions in combinations.items()
         }
 
-        print(f"> DataEditor: Generated table for {nof_agents} agents with custom values",
-              self.characteristic_function)
         return rx.toast.info(f"Charakteristická funkcia pre {nof_agents} agentov vygenerovaná")
 
     @rx.event
@@ -165,8 +161,6 @@ class DataEditorState(rx.State):
 
     @rx.event
     async def handle_submit(self, form_data: dict):
-        print("> DataEditor: Submitted characteristic function", form_data)
-
         # check if data is valid
         validation_error = self.validate_form_data_values(form_data)
         if validation_error:
@@ -174,7 +168,6 @@ class DataEditorState(rx.State):
 
         # parse characteristic function
         characteristic_function = UtilityService.create_characteristic_function(self.nof_agents, form_data)
-        print("> DataEditor: Parsed characteristic function", characteristic_function)
 
         # initialize context and start algorithm
         context = ComputeContext()

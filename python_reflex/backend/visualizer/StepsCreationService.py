@@ -387,16 +387,14 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
             step: int,
             table: Dict[int, IntegerPartition]
     ):
-        title: str = f"# Krok {step}: Tabuľka koalícií podľa veľkostí"
+        title: str = f"# Krok {step}: Tabuľka maximálnych a priemerných hodnôt jednotlivých veľkostí koalícií"
+        partition_sizes = [size for size in table.keys()]
+        step_description: str = f"""
+V tomto kroku sa všetky koalície rozdelia do tried podľa svojej veľkosti. 
+Pre každú veľkosť $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$  je vypočítaná maximálna hodnota
+$Max^N_i$ a priemerná hodnota $Avg^N_i$ koalícií v tejto skupine.
 
-        step_description: str = """
-V následujúcich tabulkách sú uvedené všetky možné koalície agentov $C$ z množiny $N$, rozdelené do skupín $L_i: i \in \{1, 2, \ldots |N|\}$ podľa veľkosti koalície.
-Následne je pre každú skupinu veľkosti koalície $C$ vypočítaná jej maximálna hodnota a jej priemerná hodnota.
-Tieto hodnoty sú počítané podľa následujúcich vzorcov:
-- Maximálna hodnota z koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $max_{C \subseteq N} v(C)$
-- Priemerná hodnota koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $\\frac{1}{|C|} \sum_{C \subseteq N} v(C)$
-
-Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kroku počítané ohodnotenia jednotlivých podpriestorov koaličných štruktúr.
+Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie podpriestorov koaličných štruktúr v ďalšom kroku.
 """
 
         data_table: Dict[int, Tuple[Dict[
@@ -429,48 +427,15 @@ Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kr
             r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in
             integer_partitions_of_nof_agents) + r"\}$"
 
-        subspace_notation_str = r"$\Pi^N_I: I \in \mathcal{I}^n$"
-        integer_partition_notation_str = "$\mathcal{I}^n$"
-        upper_lower_bounds_str = r"""
-- $UB^N_I = \sum_{i \in I} I(i) \times Max^N_i$
-- $LB^N_I = \sum_{i \in I} I(i) \times Avg^N_i$
-        """
-
         step_description: str = f"""
-V tomto kroku sa pomocou hodnôt *Maximum* a *Priemer* z tabuliek jednotlivých skupín $L$ v prechádzajúcom kroku vypočítajú ohodnotenia jednotlivých
-podpriestorov koaličných štruktúr. 
+# Výpočet ohodnotení jednotlivých podpriestorov
+Platí, že $|N| = {nof_agents}$ a teda celočíselné rozklady sú: {integer_partitions_of_nof_agents_str}.
 
-***
+Pre každý podpriestor $I \\in \\mathcal{r"{I}^n"}$ je potrebné vypočítať hodnoty $UB^N_I$ a $LB^N_I$:
+- $UB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Max^N_i$
+- $LB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Avg^N_i$
 
-## Podpriestory podľa celočíselného rozkladu
-Podpriestory koaličných štruktúr sú vytvorené na základe celočíselného rozkladu čísla $|N|$. 
-Celočíselný rozklad je množina takých množín čisel, ktorých súčet je rovný číslu $|N|$.
-Teda, ak $|N| = {nof_agents}$, tak jeho celočíselné rozklady budú: {integer_partitions_of_nof_agents_str}. 
-
-To, že podpriestor koaličných štruktúr je vytvorený napríklad na základe celočíselného rozkladu $I = {r"\{1,2,2\}"}$ znamená následovné.
-Jednotlivé koalície v rámci všetkých koaličných štruktúr v danom podpriestore budú mať veľkosti dané hodnotami prvkov tohoto rozkladu.
-Napríklad koaličná štruktúra tohoto podpriestoru by mohla byť ${r"\{\{a\}, \{b, c\}, \{d, e\}\}"}$ alebo ${r"\{\{i, j\}, \{k, l\}, \{m\}\}"}$.
-
-Jednotlivé podpriestory týchto štruktúr potom budú označované ako {subspace_notation_str}, 
-kde {integer_partition_notation_str} je množina celočíselných rozkladov čísla $n$ a $I$ je jeden z celočíselných rozkladov.
-
-***
-
-## Ohodnocovanie podpriestorov
-Hodnoty Maximum a Priemer jednotlivých skupín $L_i$ z predchádzajúceho kroku budeme označovať ako $Max^N_i$ a $Avg^N_i$, kde:
-- $i$ je veľkosť koalícií v skupine $L_i$ 
-- $N$ je množina agentov.
-
-Každý z podpriestorov bude ohodnotený dvomi hranicami:
-- *Upper Bound* $UB^N_I$ - Horná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
-- *Lower Bound* $LB^N_I$ - Dolná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
-
-Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom 
-{upper_lower_bounds_str}
-
-***
-
-## Výpočet ohodnotení jednotlivých podpriestorov
+kde $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$.
 """
 
         data_table: Dict[
@@ -510,7 +475,7 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
                     subspace_sizes_dict[subspace_size] += 1
 
             step_description += (
-                    f"\n\n\nPodpriestor podľa celočíselného rozkladu $I = "
+                    f"\n\n\n### Podpriestor podľa celočíselného rozkladu $I = "
                     + r"\{" + ", ".join(subspace_sizes) + r"\} \in \{"
                     + ", ".join(
                 r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in integer_partitions_of_nof_agents)
@@ -624,8 +589,8 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
         lb_string = f"$LB^* = {lower_bound}$"
 
         step_description: str = f"""
-V tomto sa vyberú globálna horná a globálna spodná hranica, na základe ktorých sa bude následne obmedzovať prehľadávateľný priestor.
-Globálne horné a spodné hranice sú vypočítané ako maximálne hodnoty z $UB$ a $LB$ jednotlivých podpriestorov:
+V tomto kroku sa zvolia globálna horná a dolná hranica $UB^*$ a $LB^*$, na základe ktorých sa bude následne môcť obmedzovať prehľadávateľný priestor.
+Globálne horné a spodné hranice sú vypočítané ako maximálne hodnoty z $UB^N_I$ a $LB^N_I$ jednotlivých podpriestorov $\Pi^N_I: I \in \mathcal{r"{I}^n"}$:
 - Globálna horná hranica: {r"$UB^* = max_{I \in \mathcal{I}^n} UB^N_I$"}
 - Globálna spodná hranica: {r"$LB^* = max_{I \in \mathcal{I}^n} LB^N_I$"}
 
@@ -678,9 +643,9 @@ Aktuálny stav je taký, že už neexistujú prehľadateľné podpriestory, ktor
 
         else:
             step_description: str = f"""
-            V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
-            Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
-            V grafe nižšie sú tieto podpriestory označené červenou farbou.
+V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
+Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
+V grafe nižšie sú tieto podpriestory označené červenou farbou.
             """
 
         # difference between before and after prunning

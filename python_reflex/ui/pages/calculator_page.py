@@ -22,6 +22,7 @@ def calculator_page() -> rx.Component:
                 bottom="2em",
                 right="2em",
                 on_click=rx.scroll_to("data_editor"),
+                z_index="100",
             ),
             spacing="5",
             justify="start",
