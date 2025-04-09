@@ -24,6 +24,7 @@ class DataEditorState(rx.State):
     # keys: size of the coalition
     # values: list of tuples (math renderable coalition string, coalition id, value)
     characteristic_function: rx.Field[dict[int, list[tuple[str, str, str]]]] = rx.field({})
+    is_loading: bool = False
 
     @rx.event
     def on_load(self):
@@ -46,11 +47,11 @@ class DataEditorState(rx.State):
     @rx.event
     def handle_generate_table(self):
         # check for valid number of agents
-        if not isinstance(self.nof_agents, int) or self.nof_agents <= 1 or self.nof_agents > 26:
+        if not isinstance(self.nof_agents, int) or self.nof_agents <= 1 or self.nof_agents > 7:
             print("> DataEditor: Invalid number of agents")
             self.nof_agents = 3
             self.handle_generate_table()
-            return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť aspoň 2 a najviac 26")
+            return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť aspoň 2 a najviac 7")
 
         combinations = UtilityService.generate_combinations(self.nof_agents)
         self.agents_combinations = combinations
@@ -159,12 +160,17 @@ class DataEditorState(rx.State):
 
         return None
 
-    @rx.event
+    @rx.event(background=True)
     async def handle_submit(self, form_data: dict):
+        from python_reflex.ui.pages.calculator_page import CalculatorPageState
+
         # check if data is valid
         validation_error = self.validate_form_data_values(form_data)
         if validation_error:
             return validation_error
+
+        async with self:
+            self.is_loading = True
 
         # parse characteristic function
         characteristic_function = UtilityService.create_characteristic_function(self.nof_agents, form_data)
@@ -178,8 +184,12 @@ class DataEditorState(rx.State):
         )
 
         # pass the steps to the visualizer component's state
-        visualizer_state = await self.get_state(VisualizerState)
-        visualizer_state.steps = context.algorithm.steps
+        async with self:
+            visualizer_state = await self.get_state(VisualizerState)
+            visualizer_state.steps = context.algorithm.steps
+
+        async with self:
+            self.is_loading = False
 
         return rx.toast.info("Dáta boli úspešne odoslané vizualizéru")
 
@@ -202,7 +212,7 @@ def data_editor() -> rx.Component:
                         """
                         # Ako tento nástroj používať:
                         1. Zadajte počet agentov, ktorý budú vo vašej úlohe vytvárať koalície a následne stlačte tlačidlo "Generovať charakteristickú funkciu".
-                            1. Počet agentov musí byť aspoň 2 a najviac 26.
+                            1. Počet agentov musí byť aspoň 2 a najviac 7.
                             2. Po stlačení tlačidla sa vygeneruje tabuľka, kde môžete zadať hodnoty pre jednotlivé koalície.
                             3. V prípade, že nechcete vymýšlať novú charakteristickú funkciu, kliknite na tlačidlá označené $v1$, $v2$ alebo $v3$ pre doplnenie už prednastavených charakteristických funkcií.
                         2. Zvolte si algoritmus, ktorým chcete príklad vypočítať a ktorý chcete vizualizovať.
