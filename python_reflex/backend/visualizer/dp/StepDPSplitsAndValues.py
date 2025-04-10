@@ -28,18 +28,17 @@ class StepDPSplitsAndValues(BaseStep):
                                 Ich počiatočná hodnota je nastavená na hodnotu $v(coalition)$ a $\{coalition\}$ reprezentujúce hodnoty, ak by sa koalícia $coalition$ nerozdelila.
                                 - iteruje cez všetky jej možné podkoalície $subset$ s postupným navyšovaním veľkosti podkoalície od 1 do $|coalition| - 1$.
                                   - Pre každú podkoalíciu $subset$ je vypočítaný doplnok $complement$ do $coalition$ (teda $complement = coalition \\backslash subset$).
-                             
+                                  
+                            # Spracovanie hodnôt jednotlivých rozdelení koalície
                             Vypočítaný doplnok $complement$ do $coalition$ následne spolu so $subset$ reprezentujú všetky možné rozdelenia koalície $coalition$ na dve časti. 
-                            Pre každé takéto rozdelenie $coalition$ je vypočítaný súčet optimálnych hodnôt z tabulky $f$ ak by sa $coalition$ rozdelila: $split\_value = f(subset) + f(complement)$.
+                            Pre každé takéto rozdelenie koalície $coalition$ je vypočítaný súčet optimálnych hodnôt z tabulky $f$ ak by sa $coalition$ rozdelila: $split\_value = f(subset) + f(complement)$.
                             Ak je $split\_value$ väčšia ako $best\_value$, tak je hodnota $best\_value$ nastavená na $split\_value$ a $best\_split$ na $\{subset, complement\}$ 
                             (ich spojenie, nie zjednotenie, teda spojenie $\{a\}$ a $\{b,c\}$ $\\rightarrow$ $\{\{a\}, \{b,c\}\}$.
                             
+                            # Uchovanie optimálnej hodnoty a rozdelenia koalície
                             Po priechode naprieč všetkými možnosťami rozdelení koalície $coalition$ sú pre túto koalíciu nastavené hodnoty $f(coalition)$ a $t(coalition)$ na $best\_value$ a $best\_split$.
-                            Tento cyklus zaistí, že pre každú koalíciu sa postupne vypočítava jej najväčšia možná hodnota pomocou hodnôt vypočítaných v predchádzajúcich iteráciách a zároveň sa 
-                            uchovávajú aj jednotlivé kroky rozdelení koalície $coalition$ na dve časti pre konečnú rekonštrukciu optimálnej koaličnej štruktúry.
-                            
-                            ## Porovnanie hodnôt
-                            ## Uchovanie optimálnych hodnôt do tabuliek $t$ a $f$
+                            Tento cyklus zaistí, že pre každú koalíciu sa postupne vypočítava jej najväčšia možná hodnota pomocou hodnôt vypočítaných v predchádzajúcich iteráciách (tabulka $f$) a zároveň sa 
+                            uchovávajú aj jednotlivé kroky rozdelení koalície $coalition$ na dve časti pre konečnú rekonštrukciu optimálnej koaličnej štruktúry (tabulka $t$).
                             """
                         )
                     )

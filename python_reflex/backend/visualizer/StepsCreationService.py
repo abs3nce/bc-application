@@ -209,7 +209,7 @@ Teda:
 - do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.parse_to_math_str(current_coalition)}$ je optimálne ponechať v pôvodnej koaličnej štruktúre ${StepCreationService.parse_to_math_str(best_coalition_structure)}$, teda <span style="color:#0099FF">$t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(best_coalition_structure)}$</span>.
 """
 
-        title: str = f"# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rozdelení"
+        title: str = f"# Krok {step_number}: Spracovanie hodnôt rozdelení {StepCreationService.parse_to_math_str(current_coalition)}"
         step_description = rf"""
 Aktuálne spracovávaná koalícia: ${StepCreationService.parse_to_math_str(current_coalition)}$\
 Hodnota aktuálne spracovávanej koalície: $v({StepCreationService.parse_to_math_str(current_coalition)}) = {characteristic_function.get(current_coalition, 'N/A')}$\
@@ -251,12 +251,12 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 
         if consideration_result[0]:
             # split
-            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(new_coalition_structure)}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$"
+            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(consideration_result[1])}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$. To znamená, že priechod cez koalície v rámci koaličnej štruktúry sa bude po dokončení tohoto cyklu (krok {step}) opakovať (v kroku {step + 1})."
         else:
             # keep
             resolution = f"V tabulke $t$ bol nájdený záznam o ponechaní koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(current_coalition, extra_brackets=True)}$. Preto zostáva koaličná štruktúra ${StepCreationService.parse_to_math_str(new_coalition_structure)}$ nedotknutá"
 
-        title = f"# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry"
+        title = f"# Krok {step}.{iteration}: Rekonštrukcia optimálnej koaličnej štruktúry"
         step_description: str = rf"""
 Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition_structure)}$\
 Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition)} \in {StepCreationService.parse_to_math_str(current_coalition_structure)}$
