@@ -50,6 +50,7 @@ def learn_terms_page() -> rx.Component:
                             Platí, že koalícia $C$ je **podmnožinou množiny všetkých agentov $N$**, teda: $C \subseteq N$.
                         
                             Ak teda máme napríklad množinu agentov $N = \{a, b, c, d\}$, tak koalícia $C$ môže byť napríklad $C = \{a, b\}$ alebo $C = \{c\}$ alebo $C = \{a, b, c, d\}$.
+                            V prípade, že koalícia $C$ obsahuje všetkých agentov $N$, tak je označovaná ako **veľká koalícia** alebo **grand koalícia**.
                             
                             **Každej koalícií $C$ je pridelená hodnota $v(C)$ charakteristickou funkciou** systému.
                             """
