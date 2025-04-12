@@ -166,18 +166,11 @@ class IP(Algorithm):
         # alias the current subspace dictionary for use in the deep_search()
         current_recursion_data = self.search_data[subspace_sizes]
 
-        subspace_size_to_indices_map: Dict[int, List[int]] = {}
-        for index, size in enumerate(subspace_sizes):
-            if size not in subspace_size_to_indices_map:
-                subspace_size_to_indices_map[size] = []
-            subspace_size_to_indices_map[size].append(index)
-
         def deep_search(subspace_level_depth: int,
                         available_agents: set[Agent],
                         current_structure: set[Coalition],
                         current_structure_value: float,
                         current_recursion_data: dict,
-                        coalition_by_position,
                         ):
 
             # recursion termination condition
@@ -200,28 +193,10 @@ class IP(Algorithm):
             best_structure = None
             current_coalition_size = subspace_sizes[subspace_level_depth]  # size of coalitions to try
 
-            indices_of_current_size = subspace_size_to_indices_map[current_coalition_size]
-
-            # check if current subspace size already occured and is a repeated size
-            is_repeated_size = len(indices_of_current_size) > 1 and indices_of_current_size[
-                0] != subspace_level_depth
-
             for coalition in combinations(available_agents, current_coalition_size):
                 coalition = set(coalition)
                 coalition_frozen = frozenset(coalition)
                 coalition_value = self.v(frozenset(coalition))
-
-                if is_repeated_size:
-                    previous_position = 0
-                    for pos in indices_of_current_size:
-                        if pos < subspace_level_depth:
-                            previous_position = pos
-
-                    if previous_position is not None and coalition_by_position[previous_position] is not None:
-                        previous_coalition = coalition_by_position[previous_position]
-                        if min(coalition, key=lambda agent: agent.id).id <= max(previous_coalition,
-                                                                                key=lambda agent: agent.id).id:
-                            continue
 
                 # create new nested dictionary for the currently tried coalition
                 current_recursion_data[coalition_frozen] = {
@@ -262,9 +237,6 @@ class IP(Algorithm):
                 current_recursion_data[coalition_frozen][
                     "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
 
-                new_coalition_by_position = coalition_by_position.copy()
-                new_coalition_by_position[subspace_level_depth] = coalition
-
                 new_remaining_agents = available_agents - coalition
                 value, structure = deep_search(
                     subspace_level_depth=subspace_level_depth + 1,
@@ -272,7 +244,6 @@ class IP(Algorithm):
                     current_structure=current_structure.union({Coalition(self, frozenset(coalition))}),
                     current_structure_value=current_structure_value + coalition_value,
                     current_recursion_data=current_recursion_data[coalition_frozen]["deeper_search"],
-                    coalition_by_position=new_coalition_by_position,
                 )
 
                 current_recursion_data["better_than_branch"] = (
@@ -312,7 +283,6 @@ class IP(Algorithm):
             current_structure=set(),
             current_structure_value=0,
             current_recursion_data=current_recursion_data["deeper_search"],
-            coalition_by_position=[None] * len(subspace_sizes),
         )
 
         current_recursion_data["after_search_best_coalition_structure"] = (structure, value)
