@@ -131,6 +131,17 @@ class DataEditorState(rx.State):
         return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
+    def handle_generate_table_frostpunk(self):
+        coalition_values = {
+            "a": "50", "b": "50", "c": "250", "d": "-50",
+            "ab": "50", "ac": "50", "ad": "75",
+            "bc": "50", "bd": "25", "cd": "-50",
+            "abc": "50", "abd": "50", "acd": "60", "bcd": "40",
+            "abcd": "50",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
+
+    @rx.event
     def update_coalition_value(self, input_coalition_id: str, value: str):
         try:
             num_value = float(value) if value else "0"
@@ -235,17 +246,13 @@ def data_editor() -> rx.Component:
                 ),
                 rx.button("Generovať charakteristickú funkciu", on_click=DataEditorState.handle_generate_table),
                 rx.button(
-                    rx.markdown("$v1$"),
-                    on_click=DataEditorState.handle_generate_table_v1),
+                    rx.markdown("$software\_developéri\_v()$"),
+                    on_click=DataEditorState.handle_generate_table_v1,
+                ),
                 rx.button(
-                    rx.markdown("$v2$"),
-                    on_click=DataEditorState.handle_generate_table_v2),
-                rx.button(
-                    rx.markdown("$v3$"),
-                    on_click=DataEditorState.handle_generate_table_v3),
-                rx.button(
-                    rx.markdown("$v4$"),
-                    on_click=DataEditorState.handle_generate_table_v4),
+                    rx.markdown("$frostpunk\_v()$"),
+                    on_click=DataEditorState.handle_generate_table_frostpunk,
+                )
             ),
 
             rx.radio(
