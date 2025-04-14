@@ -89,46 +89,13 @@ class DataEditorState(rx.State):
         return rx.toast.info(f"Charakteristická funkcia pre {nof_agents} agentov vygenerovaná")
 
     @rx.event
-    def handle_generate_table_v1(self):
+    def handle_generate_table_software_developers(self):
         coalition_values = {
             "a": "10", "b": "13", "c": "4",
             "ab": "38", "ac": "29", "bc": "32",
             "abc": "37",
         }
         return self.handle_generate_table_with_value_function(3, coalition_values)
-
-    @rx.event
-    def handle_generate_table_v2(self):
-        coalition_values = {
-            "a": "125", "b": "50", "c": "75", "d": "150",
-            "ab": "175", "ac": "150", "ad": "100",
-            "bc": "150", "bd": "200", "cd": "125",
-            "abc": "200", "abd": "150", "acd": "300", "bcd": "150",
-            "abcd": "425",
-        }
-        return self.handle_generate_table_with_value_function(4, coalition_values)
-
-    @rx.event
-    def handle_generate_table_v3(self):
-        coalition_values = {
-            "a": "30", "b": "40", "c": "25", "d": "45",
-            "ab": "50", "ac": "60", "ad": "80",
-            "bc": "55", "bd": "70", "cd": "80",
-            "abc": "90", "abd": "120", "acd": "100", "bcd": "115",
-            "abcd": "140",
-        }
-        return self.handle_generate_table_with_value_function(4, coalition_values)
-
-    @rx.event
-    def handle_generate_table_v4(self):
-        coalition_values = {
-            "a": "0", "b": "0", "c": "0", "d": "2",
-            "ab": "32", "ac": "0", "ad": "0",
-            "bc": "0", "bd": "0", "cd": "233",
-            "abc": "444", "abd": "300", "acd": "0", "bcd": "0",
-            "abcd": "12",
-        }
-        return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
     def handle_generate_table_frostpunk(self):
@@ -171,6 +138,39 @@ class DataEditorState(rx.State):
         }
 
         return self.handle_generate_table_with_value_function(6, coalition_values)
+
+    @rx.event
+    def handle_generate_table_v1(self):
+        coalition_values = {
+            "a": "125", "b": "50", "c": "75", "d": "150",
+            "ab": "175", "ac": "150", "ad": "100",
+            "bc": "150", "bd": "200", "cd": "125",
+            "abc": "200", "abd": "150", "acd": "300", "bcd": "150",
+            "abcd": "425",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
+
+    @rx.event
+    def handle_generate_table_v2(self):
+        coalition_values = {
+            "a": "30", "b": "40", "c": "25", "d": "45",
+            "ab": "50", "ac": "60", "ad": "80",
+            "bc": "55", "bd": "70", "cd": "80",
+            "abc": "90", "abd": "120", "acd": "100", "bcd": "115",
+            "abcd": "140",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
+
+    @rx.event
+    def handle_generate_table_v3(self):
+        coalition_values = {
+            "a": "0", "b": "0", "c": "0", "d": "2",
+            "ab": "32", "ac": "0", "ad": "0",
+            "bc": "0", "bd": "0", "cd": "233",
+            "abc": "444", "abd": "300", "acd": "0", "bcd": "0",
+            "abcd": "12",
+        }
+        return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
     def update_coalition_value(self, input_coalition_id: str, value: str):
@@ -265,29 +265,48 @@ def data_editor() -> rx.Component:
 
             rx.heading("Charakteristická funkcia", id="data_editor"),
 
-            rx.hstack(
-                rx.text("Požadovaný počet agentov:"),
-                rx.input(
-                    type="number",
-                    placeholder="Enter a number",
-                    value=DataEditorState.nof_agents,
-                    on_change=DataEditorState.handle_change_nof_agents,
-                    accept="int",
-                    id="nof_agents"
+            rx.vstack(
+                rx.hstack(
+                    rx.text("Požadovaný počet agentov:"),
+                    rx.input(
+                        type="number",
+                        placeholder="Zvoľte číslo",
+                        value=DataEditorState.nof_agents,
+                        on_change=DataEditorState.handle_change_nof_agents,
+                        accept="int",
+                        id="nof_agents"
+                    ),
+                    rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
+                    align="center"
                 ),
-                rx.button("Generovať charakteristickú funkciu", on_click=DataEditorState.handle_generate_table),
-                rx.button(
-                    rx.markdown("$software\_developéri\_v()$"),
-                    on_click=DataEditorState.handle_generate_table_v1,
+                rx.flex(
+                    rx.button(
+                        rx.markdown("Príklad 1: Software developéri $v()$"),
+                        on_click=DataEditorState.handle_generate_table_software_developers,
+                    ),
+                    rx.button(
+                        rx.markdown("Príklad 2: Frostpunk $v()$"),
+                        on_click=DataEditorState.handle_generate_table_frostpunk,
+                    ),
+                    rx.button(
+                        rx.markdown("Príklad 3: Jedlá $v()$"),
+                        on_click=DataEditorState.handle_generate_table_foods,
+                    ),
+                    rx.button(
+                        rx.markdown("Funkcia $v1()$"),
+                        on_click=DataEditorState.handle_generate_table_v1,
+                    ),
+                    rx.button(
+                        rx.markdown("Funkcia $v2()$"),
+                        on_click=DataEditorState.handle_generate_table_v2,
+                    ),
+                    rx.button(
+                        rx.markdown("Funkcia $v3()$"),
+                        on_click=DataEditorState.handle_generate_table_v3,
+                    ),
+                    spacing="4"
                 ),
-                rx.button(
-                    rx.markdown("$frostpunk\_v()$"),
-                    on_click=DataEditorState.handle_generate_table_frostpunk,
-                ),
-                rx.button(
-                    rx.markdown("$jedla\_v()$"),
-                    on_click=DataEditorState.handle_generate_table_foods,
-                )
+                spacing="4"
             ),
 
             rx.radio(
