@@ -20,6 +20,7 @@ def samples_page() -> rx.Component:
             ),
             rx.link(rx.heading("Príklad 1: Software developéri"), href="/samples/development"),
             rx.link(rx.heading("Príklad 2: Frostpunk"), href="/samples/frostpunk"),
+            rx.link(rx.heading("Príklad 3: Jedlá"), href="/samples/foods"),
             width="100%",
             justify="center",
             align="center",
@@ -30,5 +31,3 @@ def samples_page() -> rx.Component:
         align="center",
         width="100%"
     )
-
-

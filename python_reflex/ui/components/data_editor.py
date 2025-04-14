@@ -142,6 +142,37 @@ class DataEditorState(rx.State):
         return self.handle_generate_table_with_value_function(4, coalition_values)
 
     @rx.event
+    def handle_generate_table_foods(self):
+        coalition_values = {
+            "a": "10",  # polievka
+            "b": "0",  # ryža
+            "c": "3",  # zemiaky
+            "d": "3",  # schnitzel
+            "e": "0",  # čalamáda
+            "f": "10",  # kompót
+
+            "ab": "60", "ac": "0", "ad": "0", "ae": "0", "af": "0",
+            "bc": "3", "bd": "23", "be": "5", "bf": "20",
+            "cd": "36", "ce": "23", "cf": "18", "de": "23", "df": "18", "ef": "0",
+
+            "abc": "0", "abd": "0", "abe": "0", "abf": "0",
+            "acd": "0", "ace": "0", "acf": "0",
+            "ade": "0", "adf": "0", "aef": "0",
+            "bcd": "56", "bce": "28", "bcf": "28", "bde": "48", "bdf": "48", "bef": "0",
+            "cde": "76", "cdf": "56", "cef": "0", "def": "0",
+
+            "abcd": "0", "abce": "0", "abcf": "0", "abde": "0", "abdf": "0", "abef": "0",
+            "acde": "0", "acdf": "0", "acef": "0", "adef": "0",
+            "bcde": "101", "bcdf": "86", "bcef": "0", "bdef": "0", "cdef": "0",
+
+            "abcde": "0", "abcdf": "0", "abcef": "0", "abdef": "0", "acdef": "0", "bcdef": "0",
+
+            "abcdef": "0"
+        }
+
+        return self.handle_generate_table_with_value_function(6, coalition_values)
+
+    @rx.event
     def update_coalition_value(self, input_coalition_id: str, value: str):
         try:
             num_value = float(value) if value else "0"
@@ -252,6 +283,10 @@ def data_editor() -> rx.Component:
                 rx.button(
                     rx.markdown("$frostpunk\_v()$"),
                     on_click=DataEditorState.handle_generate_table_frostpunk,
+                ),
+                rx.button(
+                    rx.markdown("$jedla\_v()$"),
+                    on_click=DataEditorState.handle_generate_table_foods,
                 )
             ),
 

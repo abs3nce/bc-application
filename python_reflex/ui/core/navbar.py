@@ -37,7 +37,7 @@ def navbar() -> rx.Component:
                 ),
                 rx.hstack(
                     navbar_link("Teória - pojmy", "/learn/terms/"),
-                    navbar_link("Riešené príklady", "/samples/"),
+                    navbar_link("Príklady", "/samples/"),
                     navbar_link("Kalkulačka", "/calculator/"),
                     rx.color_mode.button(),
                     justify="end",
@@ -69,7 +69,7 @@ def navbar() -> rx.Component:
                         rx.menu.item(rx.link("Teória - pojmy", href="/learn/terms/", color=rx.cond(
                             NavbarState.current_path == "/learn/terms", "accent", "inherit"
                         ))),
-                        rx.menu.item(rx.link("Riešené príklady", href="/samples/", color=rx.cond(
+                        rx.menu.item(rx.link("Príklady", href="/samples/", color=rx.cond(
                             NavbarState.current_path == "/samples", "accent", "inherit"
                         ))),
                         rx.menu.item(rx.link("Kalkulačka", href="/calculator/", color=rx.cond(

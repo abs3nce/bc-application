@@ -10,7 +10,7 @@ from python_reflex.ui.core.layout import default_layout
 def sample_frostpunk_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Frostpunk"),
+            section_title("Príklad 2: Frostpunk"),
 
             content_block(
                 rx.vstack(
@@ -45,9 +45,9 @@ def sample_frostpunk_page() -> rx.Component:
                         rx.table.root(
                             rx.table.header(
                                 rx.table.row(
-                                    rx.table.cell(rx.markdown("Koalícia $C$")),
-                                    rx.table.cell(rx.markdown("Hodnota $v(C)$")),
-                                    rx.table.cell("Zdôvodnenie")
+                                    rx.table.column_header_cell(rx.markdown("Koalícia $C$")),
+                                    rx.table.column_header_cell(rx.markdown("Hodnota $v(C)$")),
+                                    rx.table.column_header_cell("Zdôvodnenie")
                                 )
                             ),
                             rx.table.body(
@@ -132,7 +132,7 @@ def sample_frostpunk_page() -> rx.Component:
                                     math_cell("$\{a,b,d\}$"),
                                     math_cell("$50$"),
                                     rx.table.cell(
-                                        "Inžinier Adam, robotník Boris a dieťa Dano pracujú na jednom pracovisku. Dano musí byť strážený jedným z dospelých. Dano vie pomôcť s jednoduchými úlohami ale Adamovi ale Borisovi zavadzia."
+                                        "Inžinier Adam, robotník Boris a dieťa Dano pracujú na jednom pracovisku. Dano musí byť strážený jedným z dospelých. Dano vie pomôcť s jednoduchými úlohami Adamovi ale Borisovi zavadzia."
                                     )
                                 ),
                                 rx.table.row(
@@ -153,7 +153,9 @@ def sample_frostpunk_page() -> rx.Component:
                                     math_cell("$\{a,b,c,d\}$"),
                                     math_cell("$50$"),
                                     rx.table.cell(
-                                        "Celá skupina pracuje na jednom pracovisku. Cypher sa nehýbe aby nikomu neublížil. Pracuje sa teda opať v rovnakej zostave ako pri koalícií Adama, Borisa a Dana $\{a,b,d\}$."
+                                        rx.markdown(
+                                            "Celá skupina pracuje na jednom pracovisku. Cypher sa nehýbe aby nikomu neublížil. Pracuje sa teda opať v rovnakej zostave ako pri koalícií Adama, Borisa a Dana $\{a,b,d\}$."
+                                        )
                                     )
                                 )
                             )
@@ -165,6 +167,6 @@ def sample_frostpunk_page() -> rx.Component:
             width="100%",
             justify="center",
             align="center",
-            spacing="0",
+            spacing="4",
         )
     )

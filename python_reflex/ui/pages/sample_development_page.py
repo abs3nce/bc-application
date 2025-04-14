@@ -9,7 +9,7 @@ from python_reflex.ui.core.layout import default_layout
 def sample_development_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Startup"),
+            section_title("Príklad 1: Startup"),
 
             content_block(
                 rx.markdown(
