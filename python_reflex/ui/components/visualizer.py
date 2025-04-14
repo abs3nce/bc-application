@@ -29,6 +29,10 @@ class BaseStep(rx.Base):
 class VisualizerState(rx.State):
     steps: rx.Field[List[BaseStep]]
 
+    @rx.event
+    def scroll_to_item(self, value: str):
+        return rx.scroll_to(f"{value}")
+
 
 def visualizer() -> rx.Component:
     return rx.box(
@@ -41,14 +45,14 @@ def visualizer() -> rx.Component:
                         header=rx.cond(
                             step.title != "",
                             rx.markdown(step.title),
-                            # ERROR fallback condition
-                            rx.heading("ERORRRRRRRRRRRRRRRRRRR")
+                            rx.heading("ERROR: No title found")
                         ),
                         content=BaseStep.render(step),
                         min_width="50vw",
                         width="100%",
                         value=f"step-{index}",
                         id=f"step-{index}",
+                        on_click=VisualizerState.scroll_to_item(f"step-{index}"),
                     ),
                 ),
                 type="multiple",
