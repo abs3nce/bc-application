@@ -8,10 +8,17 @@ class Agent:
     def __eq__(self, other):
         if isinstance(other, Agent):
             return self.id == other.id
-        return False
+        raise ValueError(f"Cannot compare Agent with {type(other)}")
 
     def __lt__(self, other):
-        return self.id < other.id
+        if isinstance(other, Agent):
+            return self.id < other.id
+        raise ValueError(f"Cannot compare Agent with {type(other)}")
+
+    def __le__(self, other):
+        if isinstance(other, Agent):
+            return self.id <= other.id
+        raise ValueError(f"Cannot compare Agent with {type(other)}")
 
     def __hash__(self):
-        return hash(self.id)  # Ensures consistency in dict keys
+        return hash(self.id)
