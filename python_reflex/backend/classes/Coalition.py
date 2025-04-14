@@ -19,14 +19,21 @@ class Coalition:
 
     def __str__(self):
         sorted_agents = sorted(self.agents, key=lambda agent: agent.id)
-        return f"{{{', '.join(str(agent) for agent in sorted_agents)}}}"
-
-    def __eq__(self, other: Coalition):
-        return set(self.agents) == set(other.agents)
-
-    def __hash__(self):
-        return hash(self.agents)
+        return r"{" + ", ".join(str(agent) for agent in sorted_agents) + r"}"
 
     def math_print(self):
         sorted_agents = sorted(self.agents, key=lambda agent: agent.id)
-        return r"${" + f"\\{{ {', '.join(str(agent) for agent in sorted_agents)} \\}}" + r"}$"
+        return r"\{" + ", ".join(str(agent.id) for agent in sorted_agents) + r"\}"
+
+    def __eq__(self, other: Coalition):
+        if isinstance(other, Coalition):
+            return set(self.agents) == set(other.agents)
+        raise ValueError(f"Cannot compare Coalition with {type(other)}")
+
+    def __lt__(self, other: Coalition):
+        if isinstance(other, Coalition):
+            return sorted(self.agents) < sorted(other.agents)
+        raise ValueError(f"Cannot compare Coalition with {type(other)}")
+
+    def __hash__(self):
+        return hash(self.agents)
