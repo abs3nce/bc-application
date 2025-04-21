@@ -4,6 +4,7 @@ assets/external/
 *.db
 .web
 
+.states
 .venv/
 venv/
 .idea/
