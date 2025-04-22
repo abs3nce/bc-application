@@ -120,9 +120,11 @@ def learn_terms_page() -> rx.Component:
                             Teda napríklad, ak $N = \{a, b, c, d, e\}$, tak $CS$ môže byť napríklad $CS = \{ \{a, b\}, \{c\}, \{d, e\} \}$, 
                             $CS = \{ \{a\}, \{b\}, \{c\}, \{d\}, \{e\} \}$, $CS = \{ \{a, b, c, d, e\} \}$ alebo aj $CS = \{ \{a\}, \{b, c, d, e\} \}$.
                             
+                            Množina všetkých koaličných štruktúr nad množinou $N$ bude označovaná ako $\Pi^N$.
+                            
                             **Hodnota koaličnej štruktúry $CS$** nad množinou agentov, denotovaná ako $V(CS)$, je v tejto aplikácií definovaná ako **súčet hodnôt koalícií, ktoré ju tvoria**, teda $V(CS) = \sum_{i=1}^{k} v(C_i)$, kde $k$ je počet koalícií v štruktúre.
                             
-                            **Optimálna koaličná štruktúra $CS^*$** nad množinou agentov je taká, ktorej **hodnota je maximálna v rámci všetkých možných koaličných štruktúr** nad touto množinou agentov. Teda $CS^* = max_{CS \in \mathcal{CS}} V(CS)$, kde $\mathcal{CS}$ je množina všetkých koaličných štruktúr nad množinou agentov $N$.
+                            **Optimálna koaličná štruktúra $CS^*$** nad množinou agentov je taká, ktorej **hodnota je maximálna v rámci všetkých možných koaličných štruktúr** nad touto množinou agentov. Teda $CS^* \in max_{CS \in \Pi^N} V(CS)$.
                             """
                         ),
                         value="item_4",

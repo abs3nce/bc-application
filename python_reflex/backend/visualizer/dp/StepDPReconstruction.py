@@ -26,7 +26,7 @@ class StepDPReconstruction(BaseStep):
                             koalície $C$ na dve časti $C_1$ a $C_2$ (alebo nedeliť). Postupne sa to dá popísať 
                             následujúcim priechodom:
                             
-                            Nech existuje pomocná premenná $optimal_structure$, v ktorej bude na konci tohoto kroku
+                            Nech existuje pomocná premenná $optimal\_structure$, v ktorej bude na konci tohoto kroku
                             uložená reprezentácia optimálnej koaličnej štruktúry. Táto premenná nech je rovná grand 
                             koalícií $N$, teda nech $optimal\_structure = \{N\}$.
                             
