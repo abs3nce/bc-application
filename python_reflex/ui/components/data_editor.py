@@ -220,6 +220,19 @@ def data_editor() -> rx.Component:
                 )
             ),
 
+
+
+            rx.hstack(
+                rx.text("Zvolený algoritmus:"),
+                rx.radio(
+                    ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
+                    on_change=DataEditorState.handle_change_algorithm,
+                    direction="column",
+                    default_value="Dynamic Programming (DP)"
+                ),
+                align="start"
+            ),
+
             rx.heading("Charakteristická funkcia", id="data_editor"),
 
             rx.hstack(
@@ -245,13 +258,6 @@ def data_editor() -> rx.Component:
                 rx.button(
                     rx.markdown("$v4$"),
                     on_click=DataEditorState.handle_generate_table_v4),
-            ),
-
-            rx.radio(
-                ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
-                on_change=DataEditorState.handle_change_algorithm,
-                direction="column",
-                default_value="Dynamic Programming (DP)"
             ),
 
             rx.form(
@@ -291,7 +297,7 @@ def data_editor() -> rx.Component:
                     rx.button("Potvrdiť hodnoty a vizualizovať príklad", type="submit"),
                 ),
                 on_submit=DataEditorState.handle_submit,
-            )
+            ),
         ),
         width="100%",
         on_mount=DataEditorState.on_load,
