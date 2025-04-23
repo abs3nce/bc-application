@@ -14,15 +14,9 @@ class ComputeContext:
     def set_strategy(self, algorithm: Algorithm):
         self.algorithm = algorithm
 
-    def start(self,
-              n: frozenset[Agent],
+    def start(self, n: frozenset[Agent],
               v: dict[frozenset[Agent], float],
-              algorithm: Literal["dp", "ip"]
-              ):
-        if algorithm == "ip":
-            self.set_strategy(IP(n, v))
-        if algorithm == "dp":
-            self.set_strategy(DP(n, v))
-
+              algorithm: Literal["dp", "ip"]):
+        self.set_strategy(IP(n,v) if algorithm == "ip" else DP(n,v))
         value, structure = self.algorithm.run()
         print(f"> ComputeContext: Best value {value} found for CS {structure}")
