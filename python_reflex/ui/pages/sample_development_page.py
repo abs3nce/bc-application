@@ -9,7 +9,7 @@ from python_reflex.ui.core.layout import default_layout
 def sample_development_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Startup"),
+            section_title("Príklad 1: Startup"),
 
             content_block(
                 rx.markdown(
@@ -85,8 +85,14 @@ def sample_development_page() -> rx.Component:
                         """
                     ),
                     rx.markdown(
-                        "Teraz sa môže začat ohodnocovanie jednotlivých možných `koalícií` z agentov v množine $N = \{A, B, C\}$. Každý developér už bude v tabulke uvedený ako `agent` v `koalícií`."
-                        "Najprv sa vyčíslia jednotlivé hodnoty funkcíí $FE$, $BE$ a $DB$ pre jednotlivé koalície:"
+"""
+
+Funkcia $B(C)$ je funkcia, ktorá penalizuje:
+- malé koalície z dôvodu nízkej spolupráce a zdieľania vedomostí
+- veľké koalície z dôvodu zložitosti a neefektivity v komunikácii
+
+Teraz sa môže začat ohodnocovanie jednotlivých možných `koalícií` z agentov v množine $N = \{A, B, C\}$. Každý developér už bude v tabulke uvedený ako `agent` v `koalícií`.
+Najprv sa vyčíslia jednotlivé hodnoty funkcíí $FE$, $BE$ a $DB$ pre jednotlivé koalície:"""
                     ),
                     justify="center",
                     align="center",
@@ -287,129 +293,6 @@ def sample_development_page() -> rx.Component:
                 width="30%",
                 justify="center",
             ),
-            rx.accordion.root(
-                rx.accordion.item(
-                    header="Dynamic Programming (DP)",
-                    content=rx.vstack(
-                        content_block(rx.markdown(
-                            """
-                            Následuje riešenie pomocou algoritmu Dynamic Programming `DP`. Tento algoritmus funguje na 
-                            princípe dynamického programovania, ktorý pojednáva o následovnom: Ak máme problém, rozdeľme 
-                            si tento problém na menšie podproblémy, ktoré je možné si rozdeliť ďalej až do určitej úrovne.
-                            Ak začneme riešiť všetky najmenšie podproblémy, tak ich výsledky následne môžeme využiť pri
-                            riešení väčších problémov.
-                            
-                            Tento algoritmus bude využívať dve tabulky: 
-                            - `f`, ktorej jednotlivé prvky sú páry `koalícia` a ku nej priradená jej `hodnota`,
-                            napríklad jeden záznam by mohol byť vyzerať: `{a, b}: 77`
-                            - `t`, ktorej jednotlivé záznamy budú páry `koalícia` a ku nej priradený jej optimálny rozklad na dve časti, napríklad:
-                            `{a, b, c} : {a}, {b, c}`.
-                            
-                            Počas behu algoritmu sa budú tieto tabulky aktualizovať novými hodnotami, ktoré budú následne
-                            využívané pre neskoršie výpočty.
-                            
-                            Algoritmus začína tak, že si do tabuliek `f` a `t` zapíše hodnoty asociované ku jednotlivým samostatným agentom (koalíciám o veľkosti 1),
-                            teda: 
-                            - do tabulky `f` sa zapíšu záznamy pre koalície $\{A\}$, $\{B\}$ a $\{C\}$ s hodnotami získanými z funkcie $v(C)$ pre danú koalíciu: 
-                                - $f[\{A\}] \leftarrow v(\{A\}) = 10$, 
-                                - $f[\{B\}] \leftarrow v(\{B\}) = 13$ 
-                                - $f[\{C\}] \leftarrow v(\{C\}) = 4$
-                            - do tabulky `t` sa zapíšu hodnoty aktuálnych koalícií, pretože napríklad koalíciu $\{A\}$ nie sme schopný rozdeliť na dve časti. Teda 
-                                - $t[\{A\}] \leftarrow \{A\}$, 
-                                - $t[\{B\}] \leftarrow \{B\}$ 
-                                - $t[\{C\}] \leftarrow \{C\}$
-                            """
-                        ), width="100%"),
-
-                        # rx.code_block(
-                        #     """
-                        #
-                        #     """,
-                        #     show_line_numbers=True,
-                        #     language="c"
-                        # ),
-                        rx.flex(
-                            rx.box(
-                                rx.heading("Tabulka f"),
-                                rx.table.root(
-                                    rx.table.header(
-                                        rx.table.row(
-                                            rx.table.column_header_cell("Koalícia C"),
-                                            rx.table.column_header_cell("f(C)"),
-                                        ),
-                                    ),
-                                    rx.table.body(
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{A\}$")),
-                                            math_cell("10")
-                                        ),
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{B\}$")),
-                                            math_cell("13")
-                                        ),
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{C\}$")),
-                                            math_cell("4")
-                                        ),
-                                    ),
-                                    width="100%",
-                                    justify="center",
-                                ),
-                                width="100%",
-                                height="100%",
-                            ),
-                            rx.box(
-                                rx.heading("Tabulka t"),
-                                rx.table.root(
-                                    rx.table.header(
-                                        rx.table.row(
-                                            rx.table.column_header_cell("Koalícia C"),
-                                            rx.table.column_header_cell("t(C)"),
-                                        ),
-                                    ),
-                                    rx.table.body(
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{A\}$")),
-                                            math_cell("\{A\}")
-                                        ),
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{B\}$")),
-                                            math_cell("\{B\}")
-                                        ),
-                                        rx.table.row(
-                                            rx.table.row_header_cell(rx.markdown("$\{C\}$")),
-                                            math_cell("\{C\}")
-                                        ),
-                                    ),
-
-                                    width="100%",
-                                    justify="center",
-                                ),
-                                width="100%",
-                                height="100%",
-                            ),
-                            spacing="6",
-                            padding="1em",
-                            flex_direction="row",
-                            width="100%",
-                        ),
-                        width="100%",
-                        justify="center",
-                        align="center",
-                        spacing="4",
-                    ),
-                ),
-                rx.accordion.item(
-                    header="Integer Partitioning (IP)",
-                    content="The second accordion item's content",
-                ),
-
-                collapsible=True,
-                width="80%",
-                type="multiple",
-                variant="outline",
-            ),
-
             width="100%",
             justify="center",
             align="center",

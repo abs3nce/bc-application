@@ -11,7 +11,6 @@ class StepDPResult(BaseStep):
 
     def render(self) -> rx.Component:
         return rx.box(
-            rx.markdown(self.title),
             rx.markdown(self.step_description),
             width="100%",
         )

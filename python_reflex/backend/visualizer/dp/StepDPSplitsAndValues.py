@@ -12,9 +12,43 @@ class StepDPSplitsAndValues(BaseStep):
 
     def render(self) -> rx.Component:
         return rx.box(
+            rx.accordion.root(
+                rx.accordion.item(
+                    header=rx.heading("Teória ku tomuto kroku"),
+                    content=rx.box(
+                        rx.markdown(
+                            """
+                            ## Riadenie iterácie
+                            Tento krok je jednou iteráciou cyklu, ktorý prechádza celým stavovým priestorom možných koaličných štruktúr.
+                            Riadenie celého cyklu je realizované následovne:
+                            
+                            - Iterácia cez všetky koalície $coalition$ s navyšovaním veľkosti koalície od 1 do $|N|$.
+                              - Pre každú takúto koalíciu $coalition$ sa:
+                                - inicializujú premenné $best\_value$ a $best\_split$, ktoré budú neskôr uchovávať najlepšiu hodnotu a rozdelenie koalície.
+                                Ich počiatočná hodnota je nastavená na hodnotu $v(coalition)$ a $\{coalition\}$ reprezentujúce hodnoty, ak by sa koalícia $coalition$ nerozdelila.
+                                - iteruje cez všetky jej možné podkoalície $subset$ s postupným navyšovaním veľkosti podkoalície od 1 do $|coalition| - 1$.
+                                  - Pre každú podkoalíciu $subset$ je vypočítaný doplnok $complement$ do $coalition$ (teda $complement = coalition \\backslash subset$).
+                                  
+                            # Spracovanie hodnôt jednotlivých rozdelení koalície
+                            Vypočítaný doplnok $complement$ do $coalition$ následne spolu so $subset$ reprezentujú všetky možné rozdelenia koalície $coalition$ na dve časti. 
+                            Pre každé takéto rozdelenie koalície $coalition$ je vypočítaný súčet optimálnych hodnôt z tabulky $f$ ak by sa $coalition$ rozdelila: $split\_value = f(subset) + f(complement)$.
+                            Ak je $split\_value$ väčšia ako $best\_value$, tak je hodnota $best\_value$ nastavená na $split\_value$ a $best\_split$ na $\{subset, complement\}$ 
+                            (ich spojenie, nie zjednotenie, teda spojenie $\{a\}$ a $\{b,c\}$ $\\rightarrow$ $\{\{a\}, \{b,c\}\}$.
+                            
+                            # Uchovanie optimálnej hodnoty a rozdelenia koalície
+                            Po priechode naprieč všetkými možnosťami rozdelení koalície $coalition$ sú pre túto koalíciu nastavené hodnoty $f(coalition)$ a $t(coalition)$ na $best\_value$ a $best\_split$.
+                            Tento cyklus zaistí, že pre každú koalíciu sa postupne vypočítava jej najväčšia možná hodnota pomocou hodnôt vypočítaných v predchádzajúcich iteráciách (tabulka $f$) a zároveň sa 
+                            uchovávajú aj jednotlivé kroky rozdelení koalície $coalition$ na dve časti pre konečnú rekonštrukciu optimálnej koaličnej štruktúry (tabulka $t$).
+                            """
+                        )
+                    )
+                ),
+                variant="classic",
+                collapsible=True,
+                width="100%"
+            ),
             rx.flex(
                 rx.box(
-                    rx.markdown(self.title),
                     rx.markdown(self.step_description),
                     width="40%"
                 ),

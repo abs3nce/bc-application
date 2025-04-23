@@ -1,8 +1,11 @@
+from typing import List
+
 import reflex as rx
 
 
 class BaseStep(rx.Base):
     type: str = "BaseStep"
+    title: str = ""
 
     def dict(self, *args, **kwargs):
         return (
@@ -24,20 +27,40 @@ class BaseStep(rx.Base):
 
 
 class VisualizerState(rx.State):
-    steps: rx.Field[list[BaseStep]] = rx.field([])
+    steps: rx.Field[List[BaseStep]]
+
+    @rx.event
+    def scroll_to_item(self, value: str):
+        return rx.scroll_to(f"{value}")
 
 
 def visualizer() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.heading("Kroky algoritmu"),
-            rx.foreach(
-                VisualizerState.steps,
-                lambda step: rx.card(
-                    BaseStep.render(step),
-                    min_width="50vw",
-                    width="100%"),
+            rx.accordion.root(
+                rx.foreach(
+                    VisualizerState.steps,
+                    lambda step, index:
+                    rx.accordion.item(
+                        header=rx.cond(
+                            step.title != "",
+                            rx.markdown(step.title),
+                            rx.heading("ERROR: No title found")
+                        ),
+                        content=BaseStep.render(step),
+                        min_width="50vw",
+                        width="100%",
+                        value=f"step-{index}",
+                        id=f"step-{index}",
+                        on_click=VisualizerState.scroll_to_item(f"step-{index}"),
+                    ),
+                ),
+                type="multiple",
+                collapsible=True,
+                variant="outline",
+                width="100%",
             ),
+            padding_bottom="5em"
         ),
         width="100%"
     )

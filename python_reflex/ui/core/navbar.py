@@ -3,8 +3,20 @@ import reflex as rx
 
 def navbar_link(text: str, url: str) -> rx.Component:
     return rx.link(
-        rx.text(text, size="4", weight="medium"), href=url
+        rx.text(
+            text,
+            size="4",
+            weight="medium",
+            color=rx.cond(NavbarState.current_path == url, "purple", "inherit")
+        ), href=url
     )
+
+
+class NavbarState(rx.State):
+    @rx.var(cache=True)
+    def current_path(self) -> str:
+        print(self.router.page.raw_path)
+        return self.router.page.raw_path
 
 
 def navbar() -> rx.Component:
@@ -24,11 +36,9 @@ def navbar() -> rx.Component:
                     align_items="center",
                 ),
                 rx.hstack(
-                    navbar_link("Teória - pojmy", "/learn/terms"),
-                    navbar_link("Teória - DP", "/learn/dp"),
-                    navbar_link("Teória - IP", "/learn/ip"),
-                    navbar_link("Riešené príklady", "/samples"),
-                    navbar_link("Kalkulačka", "/calculator"),
+                    navbar_link("Teória - pojmy", "/learn/terms/"),
+                    navbar_link("Príklady", "/samples/"),
+                    navbar_link("Kalkulačka", "/calculator/"),
                     rx.color_mode.button(),
                     justify="end",
                     spacing="5",
@@ -56,11 +66,15 @@ def navbar() -> rx.Component:
                         rx.icon("menu", size=30)
                     ),
                     rx.menu.content(
-                        rx.menu.item(rx.link("Teória", href="/learn/terms")),
-                        rx.menu.item(rx.link("Teória - pojmy", href="/learn/terms")),
-                        rx.menu.item(rx.link("Teória - DP", href="/learn/dp")),
-                        rx.menu.item(rx.link("Riešené príklady", href="/samples")),
-                        rx.menu.item(rx.link("Kalkulačka", href="/calculator")),
+                        rx.menu.item(rx.link("Teória - pojmy", href="/learn/terms/", color=rx.cond(
+                            NavbarState.current_path == "/learn/terms", "accent", "inherit"
+                        ))),
+                        rx.menu.item(rx.link("Príklady", href="/samples/", color=rx.cond(
+                            NavbarState.current_path == "/samples", "accent", "inherit"
+                        ))),
+                        rx.menu.item(rx.link("Kalkulačka", href="/calculator/", color=rx.cond(
+                            NavbarState.current_path == "/calculator", "accent", "inherit"
+                        ))),
                         rx.color_mode.button(),
                     ),
                     justify="end",

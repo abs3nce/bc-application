@@ -16,14 +16,12 @@ class UtilityService:
         for r in range(1, nof_agents + 1):
             result[r] = [r"$\{" + f"{{{','.join(combi)}}}" + r"\}$" for combi in combinations(letters, r)]
 
-        print(f"> UtilityService: Generated combinations of {nof_agents} agents: ", result)
         return result
 
     @staticmethod
     def generate_agents(nof_agents: int) -> frozenset[Agent]:
         letters = string.ascii_lowercase[:nof_agents]
         agents = frozenset({Agent(letter) for letter in letters})
-        print("> UtilityService: Generated agents: ", agents)
         return agents
 
     @staticmethod
@@ -36,7 +34,6 @@ class UtilityService:
             agents_coalition = frozenset(agent_dict[char] for char in coalition_str)
             characteristic_function[agents_coalition] = float(value)
 
-        print("> UtilityService: Characteristic function: ", characteristic_function)
         return characteristic_function
 
     @staticmethod

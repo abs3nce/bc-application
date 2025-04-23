@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from itertools import combinations
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from python_reflex.backend.ComputeContext import Algorithm
 from ..UtilityService import UtilityService
@@ -15,6 +15,14 @@ from ..classes.IntegerPartitionTable import IntegerPartitionTable
 from ..classes.Subspace import Subspace
 from ..classes.SubspaceTable import SubspaceTable
 from ..visualizer.StepsCreationService import StepCreationService
+
+debug = True
+
+
+def log(indent: int = 0, message: str = ""):
+    if debug:
+        indent_str = '\t' * indent
+        print(f"{indent_str}{message}")
 
 
 def pretty_print_search_data(data, indent=0):
@@ -151,7 +159,8 @@ class IP(Algorithm):
 
         self.current_step += 1
 
-    def search_subspace(self, subspace_sizes: tuple[int, ...]):
+    def search_subspace(self, subspace_sizes: tuple[int, ...], traversal_dict: dict):
+
         # this data is bound to the whole search of this supplied subspace
         self.search_data[subspace_sizes] = {
             "subspace": subspace_sizes,  # subspace identifier
@@ -166,20 +175,13 @@ class IP(Algorithm):
         # alias the current subspace dictionary for use in the deep_search()
         current_recursion_data = self.search_data[subspace_sizes]
 
-        subspace_size_to_indices_map: Dict[int, List[int]] = {}
-        for index, size in enumerate(subspace_sizes):
-            if size not in subspace_size_to_indices_map:
-                subspace_size_to_indices_map[size] = []
-            subspace_size_to_indices_map[size].append(index)
-
-        def deep_search(subspace_level_depth: int,
-                        available_agents: set[Agent],
-                        current_structure: set[Coalition],
-                        current_structure_value: float,
-                        current_recursion_data: dict,
-                        coalition_by_position,
-                        ):
-
+        def deep_search(
+                subspace_level_depth: int,
+                current_structure: set[Coalition],
+                current_structure_value: float,
+                current_recursion_data: dict,
+                current_traversal_dict: dict
+        ):
             # recursion termination condition
             if subspace_level_depth == len(subspace_sizes):
                 current_recursion_data["reached_terminating_condition"] = (current_structure_value, current_structure)
@@ -195,41 +197,22 @@ class IP(Algorithm):
                 )
                 return current_structure_value, current_structure
 
-            # initialize values for later use
             best_value = float("-inf")
             best_structure = None
-            current_coalition_size = subspace_sizes[subspace_level_depth]  # size of coalitions to try
 
-            indices_of_current_size = subspace_size_to_indices_map[current_coalition_size]
+            # iterate over the keys (coalitions) given by the traversal dictionary; each key is already a valid coalition
+            for coalition_frozen, subtree in current_traversal_dict.items():
+                coalition = set(coalition_frozen)
+                coalition_value = self.v(coalition_frozen)
 
-            # check if current subspace size already occured and is a repeated size
-            is_repeated_size = len(indices_of_current_size) > 1 and indices_of_current_size[
-                0] != subspace_level_depth
-
-            for coalition in combinations(available_agents, current_coalition_size):
-                coalition = set(coalition)
-                coalition_frozen = frozenset(coalition)
-                coalition_value = self.v(frozenset(coalition))
-
-                if is_repeated_size:
-                    previous_position = 0
-                    for pos in indices_of_current_size:
-                        if pos < subspace_level_depth:
-                            previous_position = pos
-
-                    if previous_position is not None and coalition_by_position[previous_position] is not None:
-                        previous_coalition = coalition_by_position[previous_position]
-                        if min(coalition, key=lambda agent: agent.id).id <= max(previous_coalition,
-                                                                                key=lambda agent: agent.id).id:
-                            continue
-
-                # create new nested dictionary for the currently tried coalition
+                # create new record in the recursive structure for this current coalition node
                 current_recursion_data[coalition_frozen] = {
                     "coalition": coalition,
                     "coalition_value": coalition_value,
                     "deeper_search": {}
                 }
 
+                # compute the estimated max CS value achievable from this branch at this point
                 remaining_depth = len(subspace_sizes) - subspace_level_depth - 1
                 max_possible_value = current_structure_value + coalition_value
                 max_possible_value_str_names = f"v({current_structure}) + v({coalition})"
@@ -247,6 +230,7 @@ class IP(Algorithm):
                 max_possible_value_str = f"{max_possible_value_str_names} = {max_possible_value_str_values} = {max_possible_value}"
                 max_possible_value_str_math_expression = f"{max_possible_value_str_names_math_expression} = {max_possible_value_str_values} = {max_possible_value}"
 
+                # prune if the value is not even current best
                 if max_possible_value < self.best_value:
                     current_recursion_data[coalition_frozen]["continue"] = False
                     current_recursion_data[coalition_frozen][
@@ -258,23 +242,21 @@ class IP(Algorithm):
                     current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
                     continue
 
+                # proceed in search of branch (estimated value is at least the current best)
                 current_recursion_data[coalition_frozen]["continue"] = True
                 current_recursion_data[coalition_frozen][
                     "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
 
-                new_coalition_by_position = coalition_by_position.copy()
-                new_coalition_by_position[subspace_level_depth] = coalition
-
-                new_remaining_agents = available_agents - coalition
+                # new recursion with the subtree's [continue] dict
                 value, structure = deep_search(
                     subspace_level_depth=subspace_level_depth + 1,
-                    available_agents=new_remaining_agents,
                     current_structure=current_structure.union({Coalition(self, frozenset(coalition))}),
                     current_structure_value=current_structure_value + coalition_value,
                     current_recursion_data=current_recursion_data[coalition_frozen]["deeper_search"],
-                    coalition_by_position=new_coalition_by_position,
+                    current_traversal_dict=subtree.get("continue", {})
                 )
 
+                # evaluate values and write results to recursive structure
                 current_recursion_data["better_than_branch"] = (
                     value > best_value,
                     (value, structure),
@@ -291,6 +273,7 @@ class IP(Algorithm):
                     self.LB
                 )
 
+                # evaluate values and modify the state of the algorithm based on results
                 if value > best_value:
                     best_value = value
                     best_structure = structure
@@ -301,24 +284,82 @@ class IP(Algorithm):
                             self.LB = best_value
                             self.should_prune = True
 
+            # write results to the recursive structure
             current_recursion_data["current_best_value"] = best_value
             current_recursion_data["current_best_structure"] = best_structure
             current_recursion_data["current_lower_bound"] = self.LB
+
             return best_value, best_structure
+
+        # start the search using the provided traversal dict
+        log(0, "------------------------------------------------------------------------------------")
+        log(0, f"Starting search in subspace {subspace_sizes}\n")
 
         value, structure = deep_search(
             subspace_level_depth=0,
-            available_agents=set(self.agents),
             current_structure=set(),
             current_structure_value=0,
             current_recursion_data=current_recursion_data["deeper_search"],
-            coalition_by_position=[None] * len(subspace_sizes),
+            current_traversal_dict=traversal_dict  # pass the entire traversal dict here
         )
 
         current_recursion_data["after_search_best_coalition_structure"] = (structure, value)
         current_recursion_data["after_search_lower_bound"] = self.LB
 
+        log(0, "------------------------------------------------------------------------------------")
+
         return value, structure
+
+    def dfs_unique_coalition_structures(self, current_subspace: tuple[int, ...]):
+        paths = []
+        agents: set[Agent] = set(self.agents)
+
+        def dfs(depth, available_agents, current_path):
+            if depth == len(current_subspace):
+                if not available_agents:
+                    paths.append(current_path)
+                return
+
+            current_coalition_size = current_subspace[depth]
+            sorted_available_agents = sorted(available_agents, key=lambda agent: agent.id)
+
+            min_group = None
+
+            if depth > 0 and current_subspace[depth] == current_subspace[depth - 1]:
+                min_group = sorted(current_path[-1])
+
+            for coalition in combinations(sorted_available_agents, current_coalition_size):
+                if min_group and sorted(list(coalition)) < min_group:
+                    continue
+
+                new_remaining_agents = available_agents - set(coalition)
+                dfs(depth + 1, new_remaining_agents, current_path + [list(coalition)])
+
+        dfs(0, agents, [])
+
+        return paths
+
+    def convert_list_of_cs_to_traversal_dict(self, structures: list[list[list["Agent"]]]) -> dict:
+        def insert_structure(d: dict, structure: list[list["Agent"]], depth: int = 0):
+            if depth >= len(structure):
+                return
+            key = frozenset(structure[depth])
+            if key not in d:
+                d[key] = {"continue": {}}
+            insert_structure(d[key]["continue"], structure, depth + 1)
+
+        traversal_dict = {}
+        for structure in structures:
+            insert_structure(traversal_dict, structure)
+
+        return traversal_dict
+
+    def print_traversal_dict(self, d: dict, indent: int = 0):
+        for key, value in d.items():
+            print("  " * indent + f"{sorted(list(key))}")
+            if "continue" in value and value["continue"]:
+                print("  " * (indent + 1) + "↓")
+                self.print_traversal_dict(value["continue"], indent + 2)
 
     def search_remaining_subspaces(self):
         while self.subspace_table.table:
@@ -337,10 +378,27 @@ class IP(Algorithm):
                 self.subspace_table.remove_subspace(subspace_sizes)
                 continue
 
-            self.search_subspace(subspace_sizes)
+            # get all the non-redundant coalition structures in this subspace
+            # these CSs will be later on used in the search_subspace to control the
+            print(f"Current subspace: {subspace_sizes}")
+
+            # list of coalition structures - list of coalitions - list of agents
+            structures: list[list[list[Agent]]] = self.dfs_unique_coalition_structures(subspace_sizes)
+            for structure in structures:
+                print(f"Structure: {[s for s in structure]}")
+
+            # create a traversal dictionary that will be given to the process method to control
+            # the flow of the IP subspace search (search only the structures in given order from the dict)
+            traversal_dict = self.convert_list_of_cs_to_traversal_dict(structures)
+            print("Traversal dict:")
+            self.print_traversal_dict(traversal_dict)
+
+            self.search_subspace(subspace_sizes, traversal_dict)
 
             current_search_data = self.search_data[subspace_sizes]
-            # pretty_print_search_data(current_search_data, 0)
+
+            pretty_print_search_data(current_search_data, 0)
+
             self.steps.append(
                 StepCreationService.create_ip_subspace_search_step(
                     current_step=self.current_step,

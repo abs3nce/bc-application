@@ -4,6 +4,7 @@ from python_reflex.ui.components.visualizer import BaseStep
 
 
 class StepIPResult(BaseStep):
+    title: str
     step_description: str
 
     type: str = "StepIPResult"

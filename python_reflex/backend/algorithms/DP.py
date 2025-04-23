@@ -34,7 +34,7 @@ class DP(Algorithm):
                 tmp_best_coalition_structure = {coalition}
 
                 step += 1
-                for subset_size in range(1, coalition_size):
+                for subset_size in range(1, coalition_size // 2 + 1):
                     for coalition_subset in combinations(coalition, subset_size):
                         coalition_subset = frozenset(coalition_subset)
                         complement_subset = coalition - coalition_subset

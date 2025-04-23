@@ -209,7 +209,7 @@ Teda:
 - do tabulky $t$ pridáme záznam, ktorý hovorí, že koalíciu ${StepCreationService.parse_to_math_str(current_coalition)}$ je optimálne ponechať v pôvodnej koaličnej štruktúre ${StepCreationService.parse_to_math_str(best_coalition_structure)}$, teda <span style="color:#0099FF">$t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(best_coalition_structure)}$</span>.
 """
 
-        title: str = f"# Krok {step_number}: Vyhodnotenie kombinácií agentov a ich možných rozdelení"
+        title: str = f"# Krok {step_number}: Spracovanie hodnôt rozdelení {StepCreationService.parse_to_math_str(current_coalition)}"
         step_description = rf"""
 Aktuálne spracovávaná koalícia: ${StepCreationService.parse_to_math_str(current_coalition)}$\
 Hodnota aktuálne spracovávanej koalície: $v({StepCreationService.parse_to_math_str(current_coalition)}) = {characteristic_function.get(current_coalition, 'N/A')}$\
@@ -251,12 +251,12 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 
         if consideration_result[0]:
             # split
-            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(new_coalition_structure)}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$"
+            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(consideration_result[1])}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$. To znamená, že priechod cez koalície v rámci koaličnej štruktúry sa bude po dokončení tohoto cyklu (krok {step}) opakovať (v kroku {step + 1})."
         else:
             # keep
             resolution = f"V tabulke $t$ bol nájdený záznam o ponechaní koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(current_coalition, extra_brackets=True)}$. Preto zostáva koaličná štruktúra ${StepCreationService.parse_to_math_str(new_coalition_structure)}$ nedotknutá"
 
-        title = f"# Krok {step}: Rekonštrukcia optimálnej koaličnej štruktúry"
+        title = f"# Krok {step}.{iteration}: Rekonštrukcia optimálnej koaličnej štruktúry"
         step_description: str = rf"""
 Aktuálný stav koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition_structure)}$\
 Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktúry: ${StepCreationService.parse_to_math_str(current_coalition)} \in {StepCreationService.parse_to_math_str(current_coalition_structure)}$
@@ -289,7 +289,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
 
         title: str = f"# Krok {step}: Výsledok"
         step_description = rf"""
-Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(optimal_coalition_structure)}$  s optimálnou hodnotou ${optimal_value}$
+# Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(optimal_coalition_structure)}$  s optimálnou hodnotou ${optimal_value}$
 """
 
         step = StepDPResult(
@@ -387,16 +387,14 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
             step: int,
             table: Dict[int, IntegerPartition]
     ):
-        title: str = f"# Krok {step}: Tabuľka koalícií podľa veľkostí"
+        title: str = f"# Krok {step}: Tabuľka maximálnych a priemerných hodnôt jednotlivých veľkostí koalícií"
+        partition_sizes = [size for size in table.keys()]
+        step_description: str = f"""
+V tomto kroku sa všetky koalície rozdelia do tried podľa svojej veľkosti. 
+Pre každú veľkosť $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$  je vypočítaná maximálna hodnota
+$Max^N_i$ a priemerná hodnota $Avg^N_i$ koalícií v tejto skupine.
 
-        step_description: str = """
-V následujúcich tabulkách sú uvedené všetky možné koalície agentov $C$ z množiny $N$, rozdelené do skupín $L_i: i \in \{1, 2, \ldots |N|\}$ podľa veľkosti koalície.
-Následne je pre každú skupinu veľkosti koalície $C$ vypočítaná jej maximálna hodnota a jej priemerná hodnota.
-Tieto hodnoty sú počítané podľa následujúcich vzorcov:
-- Maximálna hodnota z koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $max_{C \subseteq N} v(C)$
-- Priemerná hodnota koalícií v skupine $L_i: i \in \{1, 2, \ldots |N|\}$ je $\\frac{1}{|C|} \sum_{C \subseteq N} v(C)$
-
-Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kroku počítané ohodnotenia jednotlivých podpriestorov koaličných štruktúr.
+Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie podpriestorov koaličných štruktúr v ďalšom kroku.
 """
 
         data_table: Dict[int, Tuple[Dict[
@@ -429,48 +427,15 @@ Z maximálnej a priemernej hodnoty každej skupiny budú následne v ďalšom kr
             r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in
             integer_partitions_of_nof_agents) + r"\}$"
 
-        subspace_notation_str = r"$\Pi^N_I: I \in \mathcal{I}^n$"
-        integer_partition_notation_str = "$\mathcal{I}^n$"
-        upper_lower_bounds_str = r"""
-- $UB^N_I = \sum_{i \in I} I(i) \times Max^N_i$
-- $LB^N_I = \sum_{i \in I} I(i) \times Avg^N_i$
-        """
-
         step_description: str = f"""
-V tomto kroku sa pomocou hodnôt *Maximum* a *Priemer* z tabuliek jednotlivých skupín $L$ v prechádzajúcom kroku vypočítajú ohodnotenia jednotlivých
-podpriestorov koaličných štruktúr. 
+# Výpočet ohodnotení jednotlivých podpriestorov
+Platí, že $|N| = {nof_agents}$ a teda celočíselné rozklady sú: {integer_partitions_of_nof_agents_str}.
 
-***
+Pre každý podpriestor $I \\in \\mathcal{r"{I}^n"}$ je potrebné vypočítať hodnoty $UB^N_I$ a $LB^N_I$:
+- $UB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Max^N_i$
+- $LB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Avg^N_i$
 
-## Podpriestory podľa celočíselného rozkladu
-Podpriestory koaličných štruktúr sú vytvorené na základe celočíselného rozkladu čísla $|N|$. 
-Celočíselný rozklad je množina takých množín čisel, ktorých súčet je rovný číslu $|N|$.
-Teda, ak $|N| = {nof_agents}$, tak jeho celočíselné rozklady budú: {integer_partitions_of_nof_agents_str}. 
-
-To, že podpriestor koaličných štruktúr je vytvorený napríklad na základe celočíselného rozkladu $I = {r"\{1,2,2\}"}$ znamená následovné.
-Jednotlivé koalície v rámci všetkých koaličných štruktúr v danom podpriestore budú mať veľkosti dané hodnotami prvkov tohoto rozkladu.
-Napríklad koaličná štruktúra tohoto podpriestoru by mohla byť ${r"\{\{a\}, \{b, c\}, \{d, e\}\}"}$ alebo ${r"\{\{i, j\}, \{k, l\}, \{m\}\}"}$.
-
-Jednotlivé podpriestory týchto štruktúr potom budú označované ako {subspace_notation_str}, 
-kde {integer_partition_notation_str} je množina celočíselných rozkladov čísla $n$ a $I$ je jeden z celočíselných rozkladov.
-
-***
-
-## Ohodnocovanie podpriestorov
-Hodnoty Maximum a Priemer jednotlivých skupín $L_i$ z predchádzajúceho kroku budeme označovať ako $Max^N_i$ a $Avg^N_i$, kde:
-- $i$ je veľkosť koalícií v skupine $L_i$ 
-- $N$ je množina agentov.
-
-Každý z podpriestorov bude ohodnotený dvomi hranicami:
-- *Upper Bound* $UB^N_I$ - Horná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
-- *Lower Bound* $LB^N_I$ - Dolná hranica podpriestoru $A$ podľa celočíselného rozkladu $I$
-
-Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom 
-{upper_lower_bounds_str}
-
-***
-
-## Výpočet ohodnotení jednotlivých podpriestorov
+kde $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$.
 """
 
         data_table: Dict[
@@ -510,7 +475,7 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
                     subspace_sizes_dict[subspace_size] += 1
 
             step_description += (
-                    f"\n\n\nPodpriestor podľa celočíselného rozkladu $I = "
+                    f"\n\n\n### Podpriestor podľa celočíselného rozkladu $I = "
                     + r"\{" + ", ".join(subspace_sizes) + r"\} \in \{"
                     + ", ".join(
                 r"\{" + ", ".join(str(i) for i in partition) + r"\}" for partition in integer_partitions_of_nof_agents)
@@ -624,8 +589,8 @@ Nech $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$, potom
         lb_string = f"$LB^* = {lower_bound}$"
 
         step_description: str = f"""
-V tomto sa vyberú globálna horná a globálna spodná hranica, na základe ktorých sa bude následne obmedzovať prehľadávateľný priestor.
-Globálne horné a spodné hranice sú vypočítané ako maximálne hodnoty z $UB$ a $LB$ jednotlivých podpriestorov:
+V tomto kroku sa zvolia globálna horná a dolná hranica $UB^*$ a $LB^*$, na základe ktorých sa bude následne môcť obmedzovať prehľadávateľný priestor.
+Globálne horné a spodné hranice sú vypočítané ako maximálne hodnoty z $UB^N_I$ a $LB^N_I$ jednotlivých podpriestorov $\Pi^N_I: I \in \mathcal{r"{I}^n"}$:
 - Globálna horná hranica: {r"$UB^* = max_{I \in \mathcal{I}^n} UB^N_I$"}
 - Globálna spodná hranica: {r"$LB^* = max_{I \in \mathcal{I}^n} LB^N_I$"}
 
@@ -661,11 +626,27 @@ Teda pre tento príklad platí, že:
     ):
         title: str = f"# Krok {step}: Odstránenie neperspektívnych podpriestorov"
 
-        step_description: str = f"""
-V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciáln obsahovať optimálnu koaličnú štruktúru.
+        if len(subspace_table_after_pruning) == 0:
+            step_description = f"""
+V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
+Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
+
+Aktuálny stav je taký, že už neexistujú prehľadateľné podpriestory, ktoré by sa algoritmus mohol pokúsiť odstrániť alebo prehľadať.
+"""
+            step = StepIPPruneSubspaces(
+                title=title,
+                step_description=step_description,
+                diagram_svg=""
+            )
+
+            return step
+
+        else:
+            step_description: str = f"""
+V tomto kroku sa odstránia všetky také podpriestory, ktoré určite nemajú potenciál obsahovať optimálnu koaličnú štruktúru.
 Takéto podpriestory sú charakterizované tým, že ich vlastná horná hranica hodnoty $UB^N_I$ je menšia ako globálna spodná hranica $LB^* = {lower_bound}$.
 V grafe nižšie sú tieto podpriestory označené červenou farbou.
-"""
+            """
 
         # difference between before and after prunning
         prunned_subspaces: List[Tuple[Tuple[int, ...], Subspace]] = [
@@ -809,7 +790,8 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                     current_path: List[Dict] = None,  # accumulated path to current node
                     parent_node: Optional[FrozenSet[Agent]] = None,  # parent coalition
                     parent_max_possible: Optional[str] = None,  # max possible value of parent coalition
-                    parent_max_possible_math_expression: Optional[str] = None, # max possible value math version of parent coalition
+                    parent_max_possible_math_expression: Optional[str] = None,
+                    # max possible value math version of parent coalition
                     depth: int = 0  # current depth level
             ):
                 # initialize
@@ -1157,12 +1139,13 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
     ):
         best_structure_sorted = sorted(best_structure, key=lambda x: len(x.agents))
 
+        title = f"# Krok {step}: Výsledok"
         step_description = rf"""
-# Krok {step}: Výsledok
-Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
+# Výsledkom algoritmu je optimálna koaličná štruktúra ${StepCreationService.parse_to_math_str(best_structure_sorted)}$ pochádzajúca z podpriestoru ${r"\{" + ", ".join([str(len(coalition.agents)) for coalition in best_structure_sorted]) + r"\}"}$ s optimálnou hodnotou ${best_value}$
 """
 
         step = StepIPResult(
+            title=title,
             step_description=step_description,
         )
 
