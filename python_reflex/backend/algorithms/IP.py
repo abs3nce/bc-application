@@ -339,7 +339,8 @@ class IP(Algorithm):
 
         return paths
 
-    def convert_list_of_cs_to_traversal_dict(self, structures: list[list[list["Agent"]]]) -> dict:
+    @staticmethod
+    def convert_list_of_cs_to_traversal_dict(structures: list[list[list["Agent"]]]) -> dict:
         def insert_structure(d: dict, structure: list[list["Agent"]], depth: int = 0):
             if depth >= len(structure):
                 return
