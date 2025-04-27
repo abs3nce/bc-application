@@ -9,8 +9,7 @@ if TYPE_CHECKING:
 
 
 class Subspace:
-    def __init__(self, ip_instance: IP, sizes: Tuple[int, ...], integer_partition_table: IntegerPartitionTable):
-        self.ip = ip_instance
+    def __init__(self, sizes: Tuple[int, ...], integer_partition_table: IntegerPartitionTable):
         self.sizes: Tuple[int, ...] = sizes
         self.integer_partitions: Dict[int, IntegerPartition] = {
             k: integer_partition_table.table[k] for k in sizes

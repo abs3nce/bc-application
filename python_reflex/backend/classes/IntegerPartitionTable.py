@@ -7,12 +7,12 @@ if TYPE_CHECKING:
 
 
 class IntegerPartitionTable:
-    def __init__(self, ip_instance: IP, table: Dict[int, IntegerPartition]):
-        self.ip = ip_instance
+    def __init__(self, table: Dict[int, IntegerPartition]):
         self.table: Dict[int, IntegerPartition] = table
 
-    def add_partition(self, k: int, partition: IntegerPartition):
+    def add_partition(self, partition: IntegerPartition):
+        assert partition.size not in self.table
         for coalition in partition.coalitions:
-            assert len(coalition.agents) == k
+            assert len(coalition.agents) == partition.size
 
-        self.table[k] = partition
+        self.table[partition.size] = partition

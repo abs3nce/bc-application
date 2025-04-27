@@ -303,7 +303,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
     def create_ip_initial_beta_step(
             step: int,
             nof_agents: int,
-            coalition_structures_dict: [CoalitionStructure, float],
+            coalition_structures_dict: dict[CoalitionStructure, float],
             characteristic_function: dict[frozenset[Agent], float]
     ):
         # diagram object
@@ -417,7 +417,7 @@ Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie pod
             step: int,
             nof_agents: int,
             subspace_table: Dict[Tuple[int, ...], Subspace],
-            ip_instance: IP
+            v
     ):
         title: str = f"# Krok {step}: Podpriestory podľa celočíselného rozkladu"
 
@@ -532,7 +532,7 @@ kde $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$.
                         break
                     coalition_agents = frozenset(remaining_agents[:size])
                     remaining_agents = remaining_agents[size:]
-                    coalition_structure.add(Coalition(ip_instance, coalition_agents))
+                    coalition_structure.add(Coalition(v, coalition_agents))
 
                 if valid_structure:
                     possible_coalition_structures.append(CoalitionStructure(coalition_structure))
@@ -622,7 +622,7 @@ Teda pre tento príklad platí, že:
             lower_bound: float,
             subspace_table_before_pruning: Dict[Tuple[int, ...], Subspace],
             subspace_table_after_pruning: Dict[Tuple[int, ...], Subspace],
-            ip_instance: IP
+            v
     ):
         title: str = f"# Krok {step}: Odstránenie neperspektívnych podpriestorov"
 
@@ -674,7 +674,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                             break
                         coalition_agents = frozenset(remaining_agents[:size])
                         remaining_agents = remaining_agents[size:]
-                        coalition_structure.add(Coalition(ip_instance, coalition_agents))
+                        coalition_structure.add(Coalition(v, coalition_agents))
 
                     if valid_structure:
                         possible_coalition_structures.append(CoalitionStructure(coalition_structure))

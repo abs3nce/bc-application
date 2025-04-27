@@ -39,13 +39,12 @@ class IP(Algorithm):
     def __init__(self, agents: frozenset[Agent], characteristic_function: dict[frozenset[Agent], float]):
         super().__init__(agents, characteristic_function)
         self.nof_agents = len(self.agents)
-        self.integer_partition_table: IntegerPartitionTable = IntegerPartitionTable(self, {})
-        self.subspace_table: SubspaceTable = SubspaceTable(self, {})
+        self.integer_partition_table: IntegerPartitionTable = IntegerPartitionTable({})
+        self.subspace_table: SubspaceTable = SubspaceTable({})
         self.UB: float = float("inf")
         self.LB: float = float("-inf")
         self.best_value: float = float("-inf")
         self.best_structure: set[Coalition] = set()
-        self.steps = []
         self.search_data = {}
         self.should_prune = False
         self.current_step = 1
@@ -54,7 +53,7 @@ class IP(Algorithm):
         coalition_structures: list[CoalitionStructure] = []
 
         agents: set[Agent] = set(self.agents)
-        coalition_structures.append(CoalitionStructure({Coalition(self, frozenset(agents))}))
+        coalition_structures.append(CoalitionStructure({Coalition(self.v, frozenset(agents))}))
 
         for i in range(1, self.nof_agents):
             for coalition in combinations(self.agents, i):
@@ -62,8 +61,8 @@ class IP(Algorithm):
                 complement = agents - set(coalition)
 
                 coalition_structure = CoalitionStructure({
-                    Coalition(self, frozenset(coalition)),
-                    Coalition(self, frozenset(complement))
+                    Coalition(self.v, frozenset(coalition)),
+                    Coalition(self.v, frozenset(complement))
                 })
 
                 for cs in coalition_structures:
@@ -89,10 +88,10 @@ class IP(Algorithm):
         for k in range(1, self.nof_agents + 1):
             coalitions = set()
             for coalition in combinations(self.agents, k):
-                coalitions.add(Coalition(self, frozenset(coalition)))
+                coalitions.add(Coalition(self.v, frozenset(coalition)))
 
-            integer_partition = IntegerPartition(self, k, coalitions)
-            self.integer_partition_table.add_partition(k, integer_partition)
+            integer_partition = IntegerPartition(k, coalitions)
+            self.integer_partition_table.add_partition(integer_partition)
 
         self.steps.append(
             StepCreationService.create_ip_integer_partition_table_step(
@@ -102,20 +101,20 @@ class IP(Algorithm):
 
         self.current_step += 1
 
-    def generate_subspaces(self):
+    def generate_subspace_table(self):
         partitions: list[tuple[int, ...]] = list(
             set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(self.nof_agents)))
 
         for partition in partitions:
-            subspace = Subspace(self, partition, self.integer_partition_table)
-            self.subspace_table.add_subspace(tuple(partition), subspace)
+            subspace = Subspace(partition, self.integer_partition_table)
+            self.subspace_table.add_subspace(subspace)
 
         self.steps.append(
             StepCreationService.create_ip_subspace_table_step(
                 step=self.current_step,
                 nof_agents=self.nof_agents,
                 subspace_table=self.subspace_table.table,
-                ip_instance=self
+                v=self.v
             )
         )
 
@@ -152,7 +151,7 @@ class IP(Algorithm):
                 step=self.current_step,
                 nof_agents=self.nof_agents, lower_bound=self.LB, subspace_table_before_pruning=copy,
                 subspace_table_after_pruning=self.subspace_table.table,
-                ip_instance=self
+                v=self.v
             )
         )
         del copy
@@ -160,8 +159,6 @@ class IP(Algorithm):
         self.current_step += 1
 
     def search_subspace(self, subspace_sizes: tuple[int, ...], traversal_dict: dict):
-
-        # this data is bound to the whole search of this supplied subspace
         self.search_data[subspace_sizes] = {
             "subspace": subspace_sizes,  # subspace identifier
             "before_search_best_coalition_structure": (self.best_structure, self.best_value),
@@ -247,13 +244,13 @@ class IP(Algorithm):
                 current_recursion_data[coalition_frozen][
                     "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
 
-                # new recursion with the subtree's [continue] dict
+                # new recursion with the subtree directly
                 value, structure = deep_search(
                     subspace_level_depth=subspace_level_depth + 1,
-                    current_structure=current_structure.union({Coalition(self, frozenset(coalition))}),
+                    current_structure=current_structure.union({Coalition(self.v, frozenset(coalition))}),
                     current_structure_value=current_structure_value + coalition_value,
                     current_recursion_data=current_recursion_data[coalition_frozen]["deeper_search"],
-                    current_traversal_dict=subtree.get("continue", {})
+                    current_traversal_dict=subtree
                 )
 
                 # evaluate values and write results to recursive structure
@@ -346,8 +343,8 @@ class IP(Algorithm):
                 return
             key = frozenset(structure[depth])
             if key not in d:
-                d[key] = {"continue": {}}
-            insert_structure(d[key]["continue"], structure, depth + 1)
+                d[key] = {}
+            insert_structure(d[key], structure, depth + 1)
 
         traversal_dict = {}
         for structure in structures:
@@ -356,24 +353,25 @@ class IP(Algorithm):
         return traversal_dict
 
     def print_traversal_dict(self, d: dict, indent: int = 0):
-        for key, value in d.items():
+        for key, subtree in d.items():
             print("  " * indent + f"{sorted(list(key))}")
-            if "continue" in value and value["continue"]:
+            if subtree:
                 print("  " * (indent + 1) + "↓")
-                self.print_traversal_dict(value["continue"], indent + 2)
+                self.print_traversal_dict(subtree, indent + 2)
 
     def search_remaining_subspaces(self):
         while self.subspace_table.table:
             sorted_subspaces = sorted(
-                self.subspace_table.table.items(),
-                key=lambda x: x[1].max_value,
+                self.subspace_table.table.values(),
+                key=lambda x: x.max_value,
                 reverse=True
             )
 
             if not sorted_subspaces:
                 raise ValueError("All subspaces pruned")
 
-            subspace_sizes, subspace = sorted_subspaces[0]
+            subspace = sorted_subspaces[0]
+            subspace_sizes = subspace.sizes
 
             if subspace.max_value < self.LB:
                 self.subspace_table.remove_subspace(subspace_sizes)
@@ -420,7 +418,7 @@ class IP(Algorithm):
     def run(self) -> tuple[float, set[frozenset[Agent]]]:
         self.set_initial_beta(),
         self.generate_integer_partition_table()
-        self.generate_subspaces()
+        self.generate_subspace_table()
         self.set_global_bounds()
         self.prune_unpromising_subspaces()
         self.search_remaining_subspaces()
