@@ -17,7 +17,6 @@ class Algorithms(Enum):
 
 class DataEditorState(rx.State):
     nof_agents: int = 3
-    agents_combinations: rx.Field[dict[int, list[str]]] = rx.field({})
     algorithm: Literal["dp", "ip"]
 
     # characteristic function is a structure representing the value of each coalition
@@ -35,6 +34,7 @@ class DataEditorState(rx.State):
     def handle_change_nof_agents(self, value: str):
         try:
             self.nof_agents = int(value)
+            self.handle_generate_table()
         except ValueError:
             self.nof_agents = 0
             rx.set_value("nof_agents", self.nof_agents)
@@ -54,15 +54,16 @@ class DataEditorState(rx.State):
             return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť aspoň 2 a najviac 7")
 
         combinations = UtilityService.generate_combinations(self.nof_agents)
-        self.agents_combinations = combinations
 
         self.characteristic_function = {
-            size: [(
-                coalition,
-                DataEditorState.clean_coalition_string(coalition),
-                "0"
-            ) for coalition in
-                same_size_coalitions]
+            size: [
+                (
+                    coalition,
+                    DataEditorState.clean_coalition_string(coalition),
+                    "0"
+                )
+                for coalition in same_size_coalitions
+            ]
             for size, same_size_coalitions in combinations.items()
         }
 
@@ -72,7 +73,6 @@ class DataEditorState(rx.State):
     def handle_generate_table_with_value_function(self, nof_agents: int, coalition_values: dict[str, str]):
         self.nof_agents = nof_agents
         combinations = UtilityService.generate_combinations(self.nof_agents)
-        self.agents_combinations = combinations
 
         self.characteristic_function = {
             size: [
@@ -262,8 +262,6 @@ def data_editor() -> rx.Component:
                     width="100%"
                 )
             ),
-
-
 
             rx.hstack(
                 rx.text("Zvolený algoritmus:"),
