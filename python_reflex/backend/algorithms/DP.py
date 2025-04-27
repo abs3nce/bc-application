@@ -116,6 +116,7 @@ class DP(Algorithm):
             step += 1
             iteration = 1
 
+        step += 1
         self.steps.append(StepCreationService.create_dp_result_step(
             step=step,
             optimal_value=f[self.agents],
