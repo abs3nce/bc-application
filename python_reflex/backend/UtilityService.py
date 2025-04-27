@@ -1,5 +1,6 @@
 import string
 from itertools import combinations
+from typing import Generator
 
 from python_reflex.backend.classes.Agent import Agent
 
@@ -7,8 +8,8 @@ from python_reflex.backend.classes.Agent import Agent
 class UtilityService:
     @staticmethod
     def generate_combinations(nof_agents: int) -> dict[int, list[str]]:
-        if nof_agents > 26:
-            nof_agents = 26
+        if nof_agents > 7:
+            nof_agents = 7
 
         letters = string.ascii_lowercase[:nof_agents]
 
@@ -16,6 +17,7 @@ class UtilityService:
         for r in range(1, nof_agents + 1):
             result[r] = [r"$\{" + f"{{{','.join(combi)}}}" + r"\}$" for combi in combinations(letters, r)]
 
+        print(result)
         return result
 
     @staticmethod
@@ -37,7 +39,7 @@ class UtilityService:
         return characteristic_function
 
     @staticmethod
-    def generate_integer_partitions(integer: int) -> list[list[int]]:
+    def generate_integer_partitions(integer: int) -> Generator[list[int], None, None]:
         if integer == 0:
             yield []
             return
