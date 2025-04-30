@@ -75,7 +75,7 @@ class IP(Algorithm):
         for cs in coalition_structures:
             coalition_structures_dict[cs] = cs.value()
 
-        self.steps.append(StepCreationService.create_ip_initial_beta_step(
+        self.steps.append(StepCreationService.ip_initial_beta(
             step=self.current_step,
             nof_agents=self.nof_agents,
             coalition_structures_dict=coalition_structures_dict,
@@ -94,7 +94,7 @@ class IP(Algorithm):
             self.integer_partition_table.add_partition(integer_partition)
 
         self.steps.append(
-            StepCreationService.create_ip_integer_partition_table_step(
+            StepCreationService.ip_integer_partition_table(
                 step=self.current_step,
                 table=self.integer_partition_table.table,
             ))
@@ -110,7 +110,7 @@ class IP(Algorithm):
             self.subspace_table.add_subspace(subspace)
 
         self.steps.append(
-            StepCreationService.create_ip_subspace_table_step(
+            StepCreationService.ip_subspace_table(
                 step=self.current_step,
                 nof_agents=self.nof_agents,
                 subspace_table=self.subspace_table.table,
@@ -127,7 +127,7 @@ class IP(Algorithm):
             [subspace.average_value for subspace in self.subspace_table.table.values()])
 
         self.steps.append(
-            StepCreationService.create_ip_set_global_bounds_step(
+            StepCreationService.ip_global_bounds(
                 step=self.current_step,
                 upper_bound=self.UB,
                 lower_bound=self.LB,
@@ -147,7 +147,7 @@ class IP(Algorithm):
                 removed_counter += 1
 
         self.steps.append(
-            StepCreationService.create_ip_prune_subspaces_step(
+            StepCreationService.ip_pruning(
                 step=self.current_step,
                 nof_agents=self.nof_agents, lower_bound=self.LB, subspace_table_before_pruning=copy,
                 subspace_table_after_pruning=self.subspace_table.table,
@@ -303,11 +303,9 @@ class IP(Algorithm):
         current_recursion_data["after_search_best_coalition_structure"] = (structure, value)
         current_recursion_data["after_search_lower_bound"] = self.LB
 
-        log(0, "------------------------------------------------------------------------------------")
-
         return value, structure
 
-    def dfs_unique_coalition_structures(self, current_subspace: tuple[int, ...]):
+    def dfs_unique_cs_list(self, current_subspace: tuple[int, ...]):
         paths = []
         agents: set[Agent] = set(self.agents)
 
@@ -337,7 +335,7 @@ class IP(Algorithm):
         return paths
 
     @staticmethod
-    def convert_list_of_cs_to_traversal_dict(structures: list[list[list["Agent"]]]) -> dict:
+    def cs_list_to_traversal_dict(structures: list[list[list["Agent"]]]) -> dict:
         def insert_structure(d: dict, structure: list[list["Agent"]], depth: int = 0):
             if depth >= len(structure):
                 return
@@ -382,13 +380,13 @@ class IP(Algorithm):
             print(f"Current subspace: {subspace_sizes}")
 
             # list of coalition structures - list of coalitions - list of agents
-            structures: list[list[list[Agent]]] = self.dfs_unique_coalition_structures(subspace_sizes)
+            structures: list[list[list[Agent]]] = self.dfs_unique_cs_list(subspace_sizes)
             for structure in structures:
                 print(f"Structure: {[s for s in structure]}")
 
             # create a traversal dictionary that will be given to the process method to control
             # the flow of the IP subspace search (search only the structures in given order from the dict)
-            traversal_dict = self.convert_list_of_cs_to_traversal_dict(structures)
+            traversal_dict = self.cs_list_to_traversal_dict(structures)
             print("Traversal dict:")
             self.print_traversal_dict(traversal_dict)
 
@@ -399,7 +397,7 @@ class IP(Algorithm):
             pretty_print_search_data(current_search_data, 0)
 
             self.steps.append(
-                StepCreationService.create_ip_subspace_search_step(
+                StepCreationService.ip_subspace_search(
                     current_step=self.current_step,
                     agents=self.agents,
                     search_data=current_search_data,
@@ -424,7 +422,7 @@ class IP(Algorithm):
         self.search_remaining_subspaces()
 
         self.steps.append(
-            StepCreationService.create_ip_result_step(
+            StepCreationService.ip_result(
                 step=self.current_step,
                 best_value=self.best_value,
                 best_structure=self.best_structure,

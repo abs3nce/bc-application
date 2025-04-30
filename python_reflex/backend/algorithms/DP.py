@@ -22,11 +22,11 @@ class DP(Algorithm):
             t[coalition] = {coalition}
             splits[coalition] = [(coalition, frozenset(), value)]
 
-        self.steps.append(StepCreationService.create_dp_initial_singleton_coalitions_step(step_number=step,
-                                                                                          f_table=f,
-                                                                                          t_table=t,
-                                                                                          splits_table=splits,
-                                                                                          characteristic_function=self.characteristic_function))
+        self.steps.append(StepCreationService.dp_singletons(step_number=step,
+                                                            f_table=f,
+                                                            t_table=t,
+                                                            splits_table=splits,
+                                                            characteristic_function=self.characteristic_function))
 
         for coalition_size in range(2, nof_agents + 1):
             for coalition in (frozenset(combo) for combo in combinations(self.agents, coalition_size)):
@@ -56,14 +56,14 @@ class DP(Algorithm):
                 t[coalition] = tmp_best_coalition_structure
 
                 self.steps.append(
-                    StepCreationService.create_dp_splits_and_values_step(step_number=step,
-                                                                         current_coalition=coalition,
-                                                                         best_value=tmp_best_value,
-                                                                         best_coalition_structure=tmp_best_coalition_structure,
-                                                                         f_table=f,
-                                                                         t_table=t,
-                                                                         splits_table=splits,
-                                                                         characteristic_function=self.characteristic_function))
+                    StepCreationService.dp_iteration(step_number=step,
+                                                     current_coalition=coalition,
+                                                     best_value=tmp_best_value,
+                                                     best_coalition_structure=tmp_best_coalition_structure,
+                                                     f_table=f,
+                                                     t_table=t,
+                                                     splits_table=splits,
+                                                     characteristic_function=self.characteristic_function))
 
         # reconstruction
         optimal_coalition_structure = {self.agents}
@@ -76,7 +76,7 @@ class DP(Algorithm):
                 if t[coalition] == {coalition}:
                     consideration_result = (False, set())
 
-                    self.steps.append(StepCreationService.create_dp_reconstruction_step(
+                    self.steps.append(StepCreationService.dp_reconstruction(
                         step=step,
                         iteration=iteration,
                         current_coalition_structure=backup_coalition_structure,
@@ -96,7 +96,7 @@ class DP(Algorithm):
                 was_updated = True
                 consideration_result = (True, t[coalition_backup])
 
-                self.steps.append(StepCreationService.create_dp_reconstruction_step(
+                self.steps.append(StepCreationService.dp_reconstruction(
                     step=step,
                     iteration=iteration,
                     current_coalition_structure=backup_coalition_structure,
@@ -117,7 +117,7 @@ class DP(Algorithm):
             iteration = 1
 
         step += 1
-        self.steps.append(StepCreationService.create_dp_result_step(
+        self.steps.append(StepCreationService.dp_result(
             step=step,
             optimal_value=f[self.agents],
             optimal_coalition_structure=optimal_coalition_structure,

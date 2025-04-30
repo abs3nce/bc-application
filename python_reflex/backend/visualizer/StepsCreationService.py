@@ -122,7 +122,7 @@ class StepCreationService:
         return svg
 
     @staticmethod
-    def create_dp_initial_singleton_coalitions_step(
+    def dp_singletons(
             step_number: int,
             f_table: dict[frozenset[Agent], float],
             t_table: dict[frozenset[Agent], set[frozenset[Agent]]],
@@ -158,7 +158,7 @@ Rovnako to urobíme aj pre ostatných agentov, ktorí tvoria jednočlenné koal�
         return step
 
     @staticmethod
-    def create_dp_splits_and_values_step(
+    def dp_iteration(
             step_number: int,
             current_coalition: frozenset[Agent],
             best_value: float,
@@ -236,7 +236,7 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
         return step
 
     @staticmethod
-    def create_dp_reconstruction_step(
+    def dp_reconstruction(
             step: int,
             iteration: int,
             current_coalition_structure: set[frozenset[Agent]],
@@ -281,7 +281,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
         return step
 
     @staticmethod
-    def create_dp_result_step(
+    def dp_result(
             step: int,
             optimal_value: float,
             optimal_coalition_structure: set[frozenset[Agent]],
@@ -300,7 +300,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
         return step
 
     @staticmethod
-    def create_ip_initial_beta_step(
+    def ip_initial_beta(
             step: int,
             nof_agents: int,
             coalition_structures_dict: dict[CoalitionStructure, float],
@@ -339,7 +339,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
         diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
 
         title = fr"""
-# Krok {step}: Počiatočná $\beta$-hodnota
+# Krok {step}: Počiatočná garancia kvality riešenia $\beta$ 
 """
 
         max_coalition = max(characteristic_function.items(), key=lambda x: x[1])
@@ -383,7 +383,7 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
         return step
 
     @staticmethod
-    def create_ip_integer_partition_table_step(
+    def ip_integer_partition_table(
             step: int,
             table: Dict[int, IntegerPartition]
     ):
@@ -413,7 +413,7 @@ Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie pod
         return step
 
     @staticmethod
-    def create_ip_subspace_table_step(
+    def ip_subspace_table(
             step: int,
             nof_agents: int,
             subspace_table: Dict[Tuple[int, ...], Subspace],
@@ -432,8 +432,8 @@ Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie pod
 Platí, že $|N| = {nof_agents}$ a teda celočíselné rozklady sú: {integer_partitions_of_nof_agents_str}.
 
 Pre každý podpriestor $I \\in \\mathcal{r"{I}^n"}$ je potrebné vypočítať hodnoty $UB^N_I$ a $LB^N_I$:
-- $UB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Max^N_i$
-- $LB^N_I = \\sum_{r"{i \\in I}"} I(i) \\times Avg^N_i$
+- $UB^N_I = \\sum_{r"{i \in I}"} I(i) \\times Max^N_i$
+- $LB^N_I = \\sum_{r"{i \in I}"} I(i) \\times Avg^N_i$
 
 kde $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$.
 """
@@ -577,7 +577,7 @@ kde $I(i)$ je početnosť $i$ v celočíselnom rozklade $I$.
         return step
 
     @staticmethod
-    def create_ip_set_global_bounds_step(
+    def ip_global_bounds(
             step: int,
             upper_bound: float,
             lower_bound: float,
@@ -616,7 +616,7 @@ Teda pre tento príklad platí, že:
         return step
 
     @staticmethod
-    def create_ip_prune_subspaces_step(
+    def ip_pruning(
             step: int,
             nof_agents: int,
             lower_bound: float,
@@ -728,7 +728,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
         return step
 
     @staticmethod
-    def create_ip_subspace_search_step(
+    def ip_subspace_search(
             current_step: int,
             agents: FrozenSet[Agent],
             search_data: Dict,
@@ -1132,7 +1132,7 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
         return step
 
     @staticmethod
-    def create_ip_result_step(
+    def ip_result(
             step: int,
             best_value: float,
             best_structure: set[Coalition],
