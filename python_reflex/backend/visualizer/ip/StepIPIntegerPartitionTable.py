@@ -23,13 +23,15 @@ class StepIPIntegerPartitionTable(BaseStep):
                             rx.markdown(
                                 """
                                 ## Výpočet hraníc jednotlivých veľkostí koalícií
+                                V tomto kroku sa všetky koalície $C$, ktoré sú z množiny agentov $N$ utvoriteľné, rozdelia do takzvaných partícií.
+                                Každá partícia je daná veľkosťou koalícií, ktoré obsahuje. 
                                 
-                                V tomto kroku sa vypočítajú hranicové hodnoty $Max^N_i$ a $Avg^N_i$ pre jednotlivé veľkosti koalícií $i \\in \{1, 2, \\ldots |N|\}$. 
-                                Na základe týchto hodnôt sa budú v môcť vypočítať ohodnotenia pre jednotlivé podpriestory stavového priestoru v ďalšom kroku.
+                                Následne pre každú partíciu veľkosti $i \\in \{1, 2, \\ldots |N|\}$ sú vypočítané hodnoty $Max^N_i$ a $Avg^N_i$.
+                                Tieto hodnoty budú reprezentovanť maximálnu a priemernú hodnotu, ktorú je možno získať z partície veľkosti $i$.
+                                Následne, v ďalšom kroku, bude možné na základe týchto hodnôt vypočítať ohodnotenia pre jednotlivé podpriestory stavového priestoru.
                                 
-                                Hodnoty $Max^N_i$ a $Avg^N_i$ vyjadrujú maximálnu a priemernú hodnotu koalície $C$ o veľkosti $i$. Ich výpočet je realizovaný pomocou následujúcich vzorcov:
-                                - $Max^N_i = max_{C \\subseteq N: |C| = i} v(C)$, teda $Max^N_i$ je hodnotou maximálnej koalície $C$ o veľkosti $i$.
-                                - $Avg^N_i = \\frac{1}{i} \\sum_{C \\subseteq N: |C| = i} v(C)$, teda $Avg^N_i$ je priemernou hodnotou koalície $C$ o veľkosti $i$.
+                                Hodnoty $Max^N_i$ a $Avg^N_i$ je možno vypočítať pomocou následujúcich vzorcov: - $Max^N_i = max_{C \\subseteq N: |C| = i} v(C)$, teda $Max^N_i$ je hodnotou maximálnej koalície zo všetkých koalícií $C$ partície o veľkosti $i$.
+                                - $Avg^N_i = \\frac{1}{i} \\sum_{C \\subseteq N: |C| = i} v(C)$, teda $Avg^N_i$ je priemernou hodnotou koalícií $C$ z partície o veľkosti $i$.
                                 
                                 V nadviazaní na príklad z prechádzajúceho kroku, kde $N = \{a,b,c,d\}$ a charakteristická funkcia $v(C)$:
                                 
@@ -37,7 +39,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                 |-------|---------|---------|---------|---------|------------|------------|------------|------------|------------|------------|----------------|----------------|----------------|----------------|------------------|
                                 | $v(C)$| $30$     | $40$     | $25$     | $45$     | $50$       | $60$        | $80$        | $55$        | $70$        | $80$      | $90$          | $120$          | $100$            | $115$            | $140$             |                            
                                 
-                                sú vypočítané hodnoty $Max^N_i$ a $Avg^N_i$ zobrazené v následujúcej tabulke:
+                                sú koalície rozdelené do partícií, a pre každú sú vypočítané hodnoty $Max^N_i$ a $Avg^N_i$. Tento výpočet je zobrazený v nasledujúcej tabuľke:
                                 
                                 ![tabulka](/integer_partition_max_avg.svg)
                                 
@@ -59,7 +61,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                 rx.table.header(
                                     rx.table.row(
                                         rx.table.column_header_cell(
-                                            rx.markdown(f"Koalícia $C: |C| ={partition_pair[0]}$")),
+                                            rx.markdown(f"Koalície $C: |C| ={partition_pair[0]}$")),
                                         rx.table.column_header_cell(rx.markdown("Hodnota $v(C)$"))
                                     )
                                 ),
@@ -74,7 +76,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                     rx.table.row(
                                         rx.table.cell(
                                             rx.markdown(
-                                                f"Maximum",
+                                                f"$Max^N_{partition_pair[0]}$",
                                             ),
                                         ),
                                         rx.table.cell(
@@ -86,7 +88,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                     rx.table.row(
                                         rx.table.cell(
                                             rx.markdown(
-                                                f"Priemer",
+                                                f"$Avg^N_{partition_pair[0]}$",
                                             ),
                                         ),
                                         rx.table.cell(

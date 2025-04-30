@@ -390,9 +390,9 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
         title: str = f"# Krok {step}: Tabuľka maximálnych a priemerných hodnôt jednotlivých veľkostí koalícií"
         partition_sizes = [size for size in table.keys()]
         step_description: str = f"""
-V tomto kroku sa všetky koalície rozdelia do tried podľa svojej veľkosti. 
-Pre každú veľkosť $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$  je vypočítaná maximálna hodnota
-$Max^N_i$ a priemerná hodnota $Avg^N_i$ koalícií v tejto skupine.
+V tomto kroku sa všetky koalície agentov $C$ množiny $N$ rozdelia do partícií podľa svojej veľkosti $|C|$. 
+Pre každú veľkosť partície koalícií $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$ je vypočítaná maximálna hodnota
+$Max^N_i$ a priemerná hodnota $Avg^N_i$ z hodnôt koalícií.
 
 Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie podpriestorov koaličných štruktúr v ďalšom kroku.
 """
