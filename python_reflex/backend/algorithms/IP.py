@@ -212,9 +212,9 @@ class IP(Algorithm):
                 # compute the estimated max CS value achievable from this branch at this point
                 remaining_depth = len(subspace_sizes) - subspace_level_depth - 1
                 max_possible_value = current_structure_value + coalition_value
-                max_possible_value_str_names = f"v({current_structure}) + v({coalition})"
+                max_possible_value_str_names = f"V({current_structure}) + v({coalition})"
                 max_possible_value_str_values = f"{current_structure_value} + {coalition_value}"
-                max_possible_value_str_names_math_expression = f"v({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
+                max_possible_value_str_names_math_expression = f"V({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
 
                 for i in range(remaining_depth):
                     next_subspace_size = subspace_sizes[subspace_level_depth + 1 + i]
@@ -231,9 +231,9 @@ class IP(Algorithm):
                 if max_possible_value < self.best_value:
                     current_recursion_data[coalition_frozen]["continue"] = False
                     current_recursion_data[coalition_frozen][
-                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < v(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
+                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < V(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
                     current_recursion_data[coalition_frozen][
-                        "max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt v(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
+                        "max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt V(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
                     current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
                     current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
                     current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
@@ -354,7 +354,7 @@ class IP(Algorithm):
         for key, subtree in d.items():
             print("  " * indent + f"{sorted(list(key))}")
             if subtree:
-                print("  " * (indent + 1) + "↓")
+                print("  " * (indent + 1) + "v")
                 self.print_traversal_dict(subtree, indent + 2)
 
     def search_remaining_subspaces(self):
