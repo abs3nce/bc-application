@@ -952,10 +952,10 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                             # create prune node in next cluster
                             prune_node_id = f"prune_{from_coalition_id}"
                             with diagram.subgraph(name=f"cluster_{next_size}_{next_depth}") as subgraph:
-                                subgraph.attr(label=f"Coalitions of size {next_size}")
+                                subgraph.attr(label=f"Koalície veľkosti {next_size}")
                                 subgraph.node(
                                     prune_node_id,
-                                    f"Koniec vyhľadávania tejto vetvy\n(nepokračujeme do koalícií veľkosti {next_size})"
+                                    f"Predčasné ukončenie priechodu\nNepokračuje sa do koalícií veľkosti {next_size}"
                                 )
                                 diagram.edge(from_coalition_id, prune_node_id,
                                              label=description["label"].replace("::", "\n"))
@@ -967,7 +967,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                         prune_node_id = "prune"
                         diagram.node(
                             prune_node_id,
-                            f"Koniec vyhľadávania tejto vetvy\n(po vyhodnotení celej koaličnej štruktúry)"
+                            f"Koniec priechodu\nZostavená koaličná štruktúra\ns prinízkou hodnotou"
                         )
                         diagram.edge(from_coalition_id, prune_node_id, label=description["label"].replace("::", "\n"))
 
@@ -997,7 +997,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
         subspace_sizes = list(search_data["subspace"])
         subspace_sizes_index_str = r"{\{" + ", ".join(str(i) for i in subspace_sizes) + r"\}}"
 
-        v_cs_best = r"v(CS^{**})"
+        v_cs_best = r"V(CS^{**})"
         cs_best = r"CS^{**}"
 
         size_coalitions_map = build_size_coalitions_map(subspace_sizes)
@@ -1032,16 +1032,16 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                 resulting_coalition_structure_value = path[-1]["description"]["result_values"][0]
                 resulting_coalition_structure = coalition_structure_from_coalition_nodes(coalitions)
 
-                best_so_far_comparison = r"$v(CS) \gt " + f"{v_cs_best}" + r"\rightarrow" + f"{path[-1]["description"]["better_than_best_value"][1][0]} \gt {interpret_possible_inf_value(path[-1]["description"]["better_than_best_value"][2][0])}" + r"\rightarrow$" + f"{"Áno" if path[-1]["description"]["better_than_best_value"][0] else "Nie"}"
+                best_so_far_comparison = r"$V(CS) \gt " + f"{v_cs_best}" + r"\rightarrow" + f"{path[-1]["description"]["better_than_best_value"][1][0]} \gt {interpret_possible_inf_value(path[-1]["description"]["better_than_best_value"][2][0])}" + r"\rightarrow$" + f"{"Áno" if path[-1]["description"]["better_than_best_value"][0] else "Nie"}"
                 best_so_far_comparison_result = (
                     f"""Aktualizuj hodnotu ${cs_best}$ z ${StepCreationService.parse_to_math_str(path[-1]["description"]["better_than_best_value"][2][1])}$ na ${resulting_coalition_structure}$"""
                     if path[-1]["description"]["better_than_best_value"][0]
                     else f"""Doterajšia najlepšia nájdená koaličná štruktúra ${cs_best} = {StepCreationService.parse_to_math_str(path[-1]["description"]["better_than_best_value"][2][1])}$ s hodnotou ${v_cs_best} = {path[-1]["description"]["better_than_best_value"][2][0]}$ zostáva nezmenená"""
                 )
 
-                lower_bound_comparison = f"$v(CS) \gt LB^* \\rightarrow {resulting_coalition_structure_value} \gt {interpret_possible_inf_value(path[-1]['description']['better_than_lower_bound'][2])} \\rightarrow$ {'Áno' if path[-1]['description']['better_than_lower_bound'][0] else 'Nie'}"
+                lower_bound_comparison = f"$V(CS) \gt LB^* \\rightarrow {resulting_coalition_structure_value} \gt {interpret_possible_inf_value(path[-1]['description']['better_than_lower_bound'][2])} \\rightarrow$ {'Áno' if path[-1]['description']['better_than_lower_bound'][0] else 'Nie'}"
                 lower_bound_comparison_result = (
-                    f"""Aktualizuj hodnotu dolnej hranice $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ na $v(CS) = {resulting_coalition_structure_value}$ a vykonaj odstránenie neperspektívnych podpriestorov"""
+                    f"""Aktualizuj hodnotu dolnej hranice $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ na $V(CS) = {resulting_coalition_structure_value}$ a vykonaj odstránenie neperspektívnych podpriestorov"""
                     if path[-1]["description"]["better_than_lower_bound"][0]
                     else f"""Dolná hranica $LB^* = {path[-1]['description']['better_than_lower_bound'][2]}$ zostáva nezmenená"""
                 )
@@ -1070,7 +1070,7 @@ Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo násl
 
 Pre každú pridanú koalíciu do koaličnej štruktúry v rámci tohoto priechodu bola overovaná podmienka minimálnej hodnoty koaličnej štruktúry:
 
-${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < v(CS^{**}) \rightarrow \sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} \lt"} {interpret_possible_inf_value(path[-1]["description"]["current_lower_bound"])}$
+${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < V(CS^{**}) \rightarrow \sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} \lt"} {interpret_possible_inf_value(path[-1]["description"]["current_lower_bound"])}$
 
 Ak táto podmienka platí po pridaní koalície $C$ do aktuálne vytváranej koaličnej štruktúry $CS$, to znamená, že od tohto bodu nemá táto koaličná štruktúra $CS$ 
 potenciál byť lepšia ako doterajšia najlepšia nájdená koaličná štruktúra ${cs_best}$. 
