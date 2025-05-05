@@ -244,23 +244,6 @@ class DataEditorState(rx.State):
 def data_editor() -> rx.Component:
     return rx.box(
         rx.vstack(
-            center_h(
-                content_block(
-                    rx.markdown(
-                        r"""
-                        # Ako používať tento nástroj:
-                        1. Zvoľ algoritmus, ktorý si želáš použit na výpočet a vizualizáciu.
-                        2. Zadaj požadovaný počet agentov systému. Tento počet je z dôvodu prehľadnosti obmedzený na maximálne 7 agentov. Minimum sú 2 agenti.
-                        3. Potvrď počet agentov pomocou tlačidla "Potvrdiť". Touto akciou je vygenerovaná nová tabuľka charakteristickej funkcie, pre ktorú je možné zadať požadované hodnoty.
-                        4. Ak chceš použit prednastavené charakteristické funkcie (z príkladov v sekcií [Príklady](/samples), klikni na tlačidlo označené ako $\ldots v()$. Zvolenie jednej z ponúkaných funkcií automaticky doplní hodnoty do tabuľky.
-                        5. Pre započatie výpočtu a vizualizáciu krokov zvoleného algoritmu potvrď vstupné hodnoty pomocou tlačidla "Potvrdiť hodnoty a vizualizovať príklad".
-                        6. Následne je možné si jednotlivé kroky algoritmu prezerať klikaním na kolapsovateľné bloky.
-                        """
-                    ),
-                    width="100%"
-                )
-            ),
-
             rx.hstack(
                 rx.text("Zvolený algoritmus:"),
                 rx.radio(
