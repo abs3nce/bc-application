@@ -53,7 +53,7 @@ style = {
     }
 }
 
-app = rx.App(style=style)
+app = rx.App(style=style, theme=rx.theme(appearance="light"))
 
 # App router
 app.add_page(index_root(), route="/")
