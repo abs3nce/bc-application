@@ -88,7 +88,8 @@ def learn_terms_page() -> rx.Component:
                                 """
                                 Charakteristická funkcia systému je funkcia, ktorá **priraďuje každej koalícií $C$ hodnotu**. Pre túto aplikáciu vždy platí: ak $C = \emptyset$, tak $v(C) = 0$.
                                 
-                                Charakteristickú funkciu pre systém s množinou agentov $N = \{a,b,c\}$ dokážeme reprezentovať matematickou funkciou alebo vymenovaním vo forme tabulky. Napríklad:
+                                Charakteristickú funkciu pre systém s množinou agentov $N = \{a,b,c\}$ dokážeme reprezentovať matematickou funkciou alebo vymenovaním vo forme tabulky. 
+                                Príklad možnej charakteristickej funkcie je zobrazený nižšie vymenovaním hodnôt pre každú koalíciu.
                                 """
                             ),
                             center_h(
@@ -131,6 +132,13 @@ def learn_terms_page() -> rx.Component:
                                     ),
                                     width="30%"
                                 )
+                            ),
+                            rx.markdown(
+                                r"""
+                                Je nutné poznamenať, že zobrazená tabuľka charakteristickej funkcie je len príkladom možnej funkcie.
+                                Pre iné charakteristické funkcie môže napríklad platiť takzvaná "superaditivita". To znamená, že spojením dvoch koalícií do jednej bude ohodnotenie výslednej koalície väčšie alebo rovné súčtu ohodnotení dvoch pôvodných koalícií.
+                                Matematicky je tento vzťah vyjadriteľný pomocou všetkých dvoch ľubovoľných rôznych koalícií $C_1, C_2 \subseteq N: C_1 \cap C_2 = \emptyset$ následne platí $v(C_1 \cup C_2) \geq v(C_1) + v(C_2)$.
+                                """
                             )
                         ),
                         value="item_3",
@@ -150,7 +158,6 @@ def learn_terms_page() -> rx.Component:
                             
                             **Hodnota koaličnej štruktúry $CS$** nad množinou agentov, denotovaná ako $V(CS)$, je v tejto aplikácií definovaná ako **súčet hodnôt koalícií, ktoré ju tvoria**, teda $V(CS) = \sum_{i=1}^{k} v(C_i)$, kde $k$ je počet koalícií v štruktúre.
                             
-                            **Optimálna koaličná štruktúra $CS^*$** nad množinou agentov je taká, ktorej **hodnota je maximálna v rámci všetkých možných koaličných štruktúr** nad touto množinou agentov. Teda $CS^* \in max_{CS \in \Pi^N} V(CS)$.
                             """
                         ),
                         value="item_4",
@@ -161,7 +168,9 @@ def learn_terms_page() -> rx.Component:
                         content=rx.box(
                             rx.markdown(
                                 """
-                                Hľadanie optimálnej koaličnej štruktúry $CS$ nad množinou agentov $N$ je výpočetne veľmi náročné pre veľké množiny agentov,
+                                **Optimálna koaličná štruktúra $CS^*$** nad množinou agentov je taká, ktorej **hodnota je maximálna spomedzi všetkých možných koaličných štruktúr** nad touto množinou agentov. Teda $CS^* \in max_{CS \in \Pi^N} V(CS)$.
+                                
+                                Hľadanie takejto $CS^*$ nad množinou agentov $N$ je výpočetne veľmi náročné pre veľké množiny agentov,
                                 nakoľko počet týchto štruktúr rastie exponenciálne.
                                 Algoritmy vizualizované v tejto práci spoliechajú na techniky:
                                 - memoizácie - proces uloženia výsledkov predchádzajúcich výpočtov pre neskoršie výpočty
