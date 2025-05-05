@@ -34,11 +34,9 @@ class DataEditorState(rx.State):
     def handle_change_nof_agents(self, value: str):
         try:
             self.nof_agents = int(value)
-            self.handle_generate_table()
+            return self.handle_generate_table()
         except ValueError:
-            self.nof_agents = 0
-            rx.set_value("nof_agents", self.nof_agents)
-            return
+            return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť celé číslo")
 
     @staticmethod
     def clean_coalition_string(coalition: str) -> str:
@@ -249,14 +247,14 @@ def data_editor() -> rx.Component:
             center_h(
                 content_block(
                     rx.markdown(
-                        """
-                        # Ako tento nástroj používať:
-                        1. Zadajte počet agentov, ktorý budú vo vašej úlohe vytvárať koalície a následne stlačte tlačidlo "Generovať charakteristickú funkciu".
-                            1. Počet agentov musí byť aspoň 2 a najviac 7.
-                            2. Po stlačení tlačidla sa vygeneruje tabuľka, kde môžete zadať hodnoty pre jednotlivé koalície.
-                            3. V prípade, že nechcete vymýšlať novú charakteristickú funkciu, kliknite na tlačidlá označené $v1$, $v2$ alebo $v3$ pre doplnenie už prednastavených charakteristických funkcií.
-                        2. Zvolte si algoritmus, ktorým chcete príklad vypočítať a ktorý chcete vizualizovať.
-                        3. Keď ste s charakteristickou funkciou spokojný, stlačte tlačidlo "Potvrdiť hodnoty a vizualizovať príklad" a jednotlivé kroky príkladu sa zobrazia pod tabulkou charakteristickej funkcie.
+                        r"""
+                        # Ako používať tento nástroj:
+                        1. Zvoľ algoritmus, ktorý si želáš použit na výpočet a vizualizáciu.
+                        2. Zadaj požadovaný počet agentov systému. Tento počet je z dôvodu prehľadnosti obmedzený na maximálne 7 agentov. Minimum sú 2 agenti.
+                        3. Potvrď počet agentov pomocou tlačidla "Potvrdiť". Touto akciou je vygenerovaná nová tabuľka charakteristickej funkcie, pre ktorú je možné zadať požadované hodnoty.
+                        4. Ak chceš použit prednastavené charakteristické funkcie (z príkladov v sekcií [Príklady](/samples), klikni na tlačidlo označené ako $\ldots v()$. Zvolenie jednej z ponúkaných funkcií automaticky doplní hodnoty do tabuľky.
+                        5. Pre započatie výpočtu a vizualizáciu krokov zvoleného algoritmu potvrď vstupné hodnoty pomocou tlačidla "Potvrdiť hodnoty a vizualizovať príklad".
+                        6. Následne je možné si jednotlivé kroky algoritmu prezerať klikaním na kolapsovateľné bloky.
                         """
                     ),
                     width="100%"
@@ -287,7 +285,7 @@ def data_editor() -> rx.Component:
                         accept="int",
                         id="nof_agents"
                     ),
-                    rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
+                    # rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
                     align="center"
                 ),
                 rx.flex(
