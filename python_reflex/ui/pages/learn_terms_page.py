@@ -44,16 +44,16 @@ def learn_terms_page() -> rx.Component:
                             Agent je autonómna **entita**, ktorá môže **interagovať s inými agentmi a prostredím**, v ktorom sa nachádza. 
                             
                             V závislosti od systému **má určité vlastnosti** a tak isto môže mať napriklad aj vlastné ciele a preferencie. 
-                            Jednotlivé vlastnosti môžu byť napríklad polom schopností, kde hodnota vyjadruje, ako je agent dobrý v danej oblasti, teda napríklad nech:
+                            Vlastnosti môžu byť napríklad zoznam schopností, kde hodnota na danej pozícií vyjadruje, ako je agent dobrý v danej oblasti, teda napríklad nech existujú schopnosti:
                             
                             $$
-                            schopnosti = [malovanie, fotografovanie, programovanie, spev]
+                            schopnosti = [kreslenie, fotografovanie, programovanie, spev]
                             $$
                             
-                            tak agent $a$ môže mať pre tieto schopnosti hodnoty:
+                            tak agent $a$ môže mať následujúce zručnosti:
                             
                             $$
-                            a \rightarrow schopnosti = [5, 3, 4, 2]
+                            a \rightarrow schopnosti = [5, 3, 4, -3]
                             $$ 
                             
                             Každý agent nech je denotovaný (v rámci tejto aplikácie) **písmenami abecedy**, teda $a,b,c,d,\ldots$.
@@ -171,9 +171,10 @@ def learn_terms_page() -> rx.Component:
                                 - Dynamic Programming (DP) - Dynamické programovanie
                                 - Integer Partitioning (IP) - Celočíselný rozklad
                                 
-                                A sú dostupné po kliknutí na tlačidlo "Kalkulačka" v hornom navigačnom paneli alebo cez <u>[tento odkaz](/calculator)</u>.
+                                Vysvetlenie jednotlivých krokov týchto algoritmov je uvedený v rámci ich vizualizácie na podstránke <u>[Kalkulačka](/calculator)</u>.
                                 
                                 Pre cvičné príklady s detailným postupom vytvárania charakteristickej funkcie je možné využiť podstránku <u>[Príklady](/samples)</u>.
+                                Príklady na tejto podstránke je následne možné vizualizovať v kalkulačke pomocou zvolenia preddefinovanej charakteristickej funkcie z daného príkladu.
                                 """
                             ),
                         ),

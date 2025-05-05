@@ -2,8 +2,6 @@ import reflex as rx
 
 from .ui.pages.calculator_page import calculator_page
 from .ui.pages.index_page import index_page
-from .ui.pages.learn_dp_page import learn_dp_page
-# from .ui.pages.learn_ip_page import learn_ip_page
 from .ui.pages.learn_terms_page import learn_terms_page
 from .ui.pages.sample_development_page import sample_development_page
 from .ui.pages.sample_foods_page import sample_foods_page
@@ -66,5 +64,3 @@ app.add_page(sample_frostpunk_page, route="/samples/frostpunk")
 app.add_page(sample_foods_page, route="/samples/foods")
 
 app.add_page(learn_terms_page, route="/learn/terms")
-app.add_page(learn_dp_page, route="/learn/dp")
-# app.add_page(learn_ip_page, route="/learn/ip")
