@@ -32,10 +32,16 @@ def loading_overlay() -> rx.Component:
 def calculator_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            rx.cond(
-                DataEditorState.is_loading,
-                loading_overlay(),
-                rx.box()
+            rx.markdown(
+                r"""
+                # Ako používať tento nástroj:
+                1. Zvoľ algoritmus, ktorý si želáš použit na výpočet a vizualizáciu.
+                2. Zadaj požadovaný počet agentov systému. Tento počet je z dôvodu prehľadnosti vizualizácie obmedzený na maximálne 7 agentov. Minimum sú 2 agenti.
+                3. Potvrď počet agentov pomocou tlačidla "Potvrdiť". Touto akciou je vygenerovaná nová tabuľka charakteristickej funkcie, pre ktorú je možné zadať požadované hodnoty.
+                   - Ak chceš použit prednastavené charakteristické funkcie z príkladov v sekcií [Príklady](/samples), klikni na tlačidlo označené ako $\ldots v()$. Zvolenie jednej z ponúkaných funkcií automaticky doplní hodnoty do tabuľky.
+                4. Pre započatie výpočtu a vizualizáciu krokov zvoleného algoritmu potvrď vstupné hodnoty pomocou tlačidla "Potvrdiť hodnoty a vizualizovať príklad".
+                5. Následne je možné si jednotlivé kroky algoritmu prezerať klikaním na kolapsovateľné bloky.
+                """
             ),
             data_editor(),
             visualizer(),
@@ -47,7 +53,14 @@ def calculator_page() -> rx.Component:
                 on_click=rx.scroll_to("data_editor"),
                 z_index="100",
             ),
-            spacing="5",
+            rx.cond(
+                DataEditorState.is_loading,
+                loading_overlay(),
+                rx.box()
+            ),
+            width="100%",
             justify="start",
+            align="start",
+            text_align="start"
         )
     )

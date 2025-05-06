@@ -4,9 +4,7 @@ from typing import Literal
 import reflex as rx
 
 from python_reflex.backend.ComputeContext import ComputeContext
-from python_reflex.backend.UtilityService import UtilityService
-from python_reflex.ui.components.center_h import center_h
-from python_reflex.ui.components.content_block import content_block
+from python_reflex.backend.services.UtilityService import UtilityService
 from python_reflex.ui.components.visualizer import VisualizerState
 
 
@@ -17,7 +15,6 @@ class Algorithms(Enum):
 
 class DataEditorState(rx.State):
     nof_agents: int = 3
-    agents_combinations: rx.Field[dict[int, list[str]]] = rx.field({})
     algorithm: Literal["dp", "ip"]
 
     # characteristic function is a structure representing the value of each coalition
@@ -35,10 +32,9 @@ class DataEditorState(rx.State):
     def handle_change_nof_agents(self, value: str):
         try:
             self.nof_agents = int(value)
+            return self.handle_generate_table()
         except ValueError:
-            self.nof_agents = 0
-            rx.set_value("nof_agents", self.nof_agents)
-            return
+            return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť celé číslo")
 
     @staticmethod
     def clean_coalition_string(coalition: str) -> str:
@@ -54,15 +50,16 @@ class DataEditorState(rx.State):
             return rx.toast.error("Neplatný počet agentov", description="Počet agentov musí byť aspoň 2 a najviac 7")
 
         combinations = UtilityService.generate_combinations(self.nof_agents)
-        self.agents_combinations = combinations
 
         self.characteristic_function = {
-            size: [(
-                coalition,
-                DataEditorState.clean_coalition_string(coalition),
-                "0"
-            ) for coalition in
-                same_size_coalitions]
+            size: [
+                (
+                    coalition,
+                    DataEditorState.clean_coalition_string(coalition),
+                    "0"
+                )
+                for coalition in same_size_coalitions
+            ]
             for size, same_size_coalitions in combinations.items()
         }
 
@@ -72,7 +69,6 @@ class DataEditorState(rx.State):
     def handle_generate_table_with_value_function(self, nof_agents: int, coalition_values: dict[str, str]):
         self.nof_agents = nof_agents
         combinations = UtilityService.generate_combinations(self.nof_agents)
-        self.agents_combinations = combinations
 
         self.characteristic_function = {
             size: [
@@ -246,25 +242,6 @@ class DataEditorState(rx.State):
 def data_editor() -> rx.Component:
     return rx.box(
         rx.vstack(
-            center_h(
-                content_block(
-                    rx.markdown(
-                        """
-                        # Ako tento nástroj používať:
-                        1. Zadajte počet agentov, ktorý budú vo vašej úlohe vytvárať koalície a následne stlačte tlačidlo "Generovať charakteristickú funkciu".
-                            1. Počet agentov musí byť aspoň 2 a najviac 7.
-                            2. Po stlačení tlačidla sa vygeneruje tabuľka, kde môžete zadať hodnoty pre jednotlivé koalície.
-                            3. V prípade, že nechcete vymýšlať novú charakteristickú funkciu, kliknite na tlačidlá označené $v1$, $v2$ alebo $v3$ pre doplnenie už prednastavených charakteristických funkcií.
-                        2. Zvolte si algoritmus, ktorým chcete príklad vypočítať a ktorý chcete vizualizovať.
-                        3. Keď ste s charakteristickou funkciou spokojný, stlačte tlačidlo "Potvrdiť hodnoty a vizualizovať príklad" a jednotlivé kroky príkladu sa zobrazia pod tabulkou charakteristickej funkcie.
-                        """
-                    ),
-                    width="100%"
-                )
-            ),
-
-
-
             rx.hstack(
                 rx.text("Zvolený algoritmus:"),
                 rx.radio(
@@ -289,7 +266,7 @@ def data_editor() -> rx.Component:
                         accept="int",
                         id="nof_agents"
                     ),
-                    rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
+                    # rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
                     align="center"
                 ),
                 rx.flex(

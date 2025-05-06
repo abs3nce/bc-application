@@ -14,15 +14,18 @@ class BaseStep(rx.Base):
         )
 
     def render(self) -> rx.Component | rx.Var:
+        # check if the current instance is a subclass of BaseStep in foreach rx.Var
         if not isinstance(self, rx.Var) or not issubclass(self._var_type, BaseStep):
             raise TypeError(f"Cannot render {repr(self)}")
 
+        # dispatch the rendering the to subclass render method
         return rx.match(
             self.type,
             *(
                 (cls.__name__, cls.render(self.to(cls)))
                 for cls in BaseStep.__subclasses__()
-            )
+            ),
+            # TODO: could also add some default case as fallback
         )
 
 
@@ -44,7 +47,10 @@ def visualizer() -> rx.Component:
                     rx.accordion.item(
                         header=rx.cond(
                             step.title != "",
-                            rx.markdown(step.title),
+                            rx.box(
+                                rx.markdown(step.title),
+                                on_click=VisualizerState.scroll_to_item(f"step-{index}"),
+                            ),
                             rx.heading("ERROR: No title found")
                         ),
                         content=BaseStep.render(step),
@@ -52,7 +58,6 @@ def visualizer() -> rx.Component:
                         width="100%",
                         value=f"step-{index}",
                         id=f"step-{index}",
-                        on_click=VisualizerState.scroll_to_item(f"step-{index}"),
                     ),
                 ),
                 type="multiple",

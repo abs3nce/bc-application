@@ -3,19 +3,18 @@ import reflex as rx
 from python_reflex.ui.components.center_h import center_h
 from python_reflex.ui.components.content_block import content_block
 from python_reflex.ui.components.math_cell import math_cell
-from python_reflex.ui.components.section_title import section_title
 from python_reflex.ui.core.layout import default_layout
 
 
 def sample_frostpunk_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Príklad 2: Frostpunk"),
-
             content_block(
                 rx.vstack(
                     rx.markdown(
                         """
+                        # Príklad 2: Frostpunk
+                        
                         Tento príklad je **inšpirovaný** hrou Frostpunk, ktorá je vsadená do alternatívnej reality 19. storočia,
                         kde sa Zem ocitla v dobe vulkanickej zimy. Úlohou hráča je vybudovať a spravovať mesto, v ktorom 
                         žijú ľudia.

@@ -7,13 +7,12 @@ if TYPE_CHECKING:
 
 
 class SubspaceTable:
-    def __init__(self, ip_instance: IP, table: Dict[Tuple[int, ...], Subspace]):
-        self.ip = ip_instance
+    def __init__(self, table: Dict[Tuple[int, ...], Subspace]):
         self.table: Dict[Tuple[int, ...], Subspace] = table
 
-    def add_subspace(self, sizes: Tuple[int, ...], subspace: Subspace):
-        assert sizes not in self.table
-        self.table[sizes] = subspace
+    def add_subspace(self, subspace: Subspace):
+        assert subspace.sizes not in self.table
+        self.table[subspace.sizes] = subspace
 
     def remove_subspace(self, sizes: Tuple[int, ...]):
         assert sizes in self.table

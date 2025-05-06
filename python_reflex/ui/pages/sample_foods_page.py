@@ -2,7 +2,6 @@ import reflex as rx
 
 from python_reflex.ui.components.content_block import content_block
 from python_reflex.ui.components.math_cell import math_cell
-from python_reflex.ui.components.section_title import section_title
 from python_reflex.ui.core.layout import default_layout
 
 
@@ -18,11 +17,12 @@ def cross() -> rx.Component:
 def sample_foods_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Príklad 3: Jedlá"),
             content_block(
                 rx.vstack(
                     rx.markdown(
                         """
+                        # Príklad 3: Jedlá
+                        
                         *Ohodnotenia v tomto príklade sú subjektívne a majú ilustrovať myšlienku hľadania optimálnej koaličnej štruktúry.*
                         
                         Tento príklad bude vysvetlený na téme jedál, respektíve častí jedál, ktoré sa dajú kombinovať.

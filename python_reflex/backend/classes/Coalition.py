@@ -7,12 +7,12 @@ if TYPE_CHECKING:
 
 
 class Coalition:
-    def __init__(self, ip_instance: IP, agents: FrozenSet[Agent]):
-        self.ip: IP = ip_instance
+    def __init__(self, v, agents: FrozenSet[Agent]):
+        self.v = v
         self.agents: FrozenSet[Agent] = agents
 
     def value(self) -> float:
-        return self.ip.v(self.agents)
+        return self.v(self.agents)
 
     def __repr__(self):
         return f"{set(self.agents)}"

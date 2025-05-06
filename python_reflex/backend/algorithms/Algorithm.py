@@ -23,7 +23,6 @@ class Algorithm:
         return value
 
     @abstractmethod
-
     def run(self) -> tuple[float, set[frozenset[Agent]]]:
         # return value is tuple of optimal value and optimal coalition structure
-        pass
+        raise NotImplemented()

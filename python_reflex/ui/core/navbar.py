@@ -39,7 +39,7 @@ def navbar() -> rx.Component:
                     navbar_link("Teória - pojmy", "/learn/terms/"),
                     navbar_link("Príklady", "/samples/"),
                     navbar_link("Kalkulačka", "/calculator/"),
-                    rx.color_mode.button(),
+                    # rx.color_mode.button(),
                     justify="end",
                     spacing="5",
                 ),
@@ -75,7 +75,7 @@ def navbar() -> rx.Component:
                         rx.menu.item(rx.link("Kalkulačka", href="/calculator/", color=rx.cond(
                             NavbarState.current_path == "/calculator", "accent", "inherit"
                         ))),
-                        rx.color_mode.button(),
+                        # rx.color_mode.button(),
                     ),
                     justify="end",
                 ),

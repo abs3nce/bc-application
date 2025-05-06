@@ -7,8 +7,7 @@ if TYPE_CHECKING:
 
 
 class IntegerPartition:
-    def __init__(self, ip_instance: IP, size: int, coalitions: Set[Coalition]):
-        self.ip = ip_instance
+    def __init__(self, size: int, coalitions: Set[Coalition]):
         self.size: int = size
         self.coalitions: Dict[Coalition, float] = {coalition: coalition.value() for coalition in coalitions}
         self.average_value: float = sum(coalition.value() for coalition in coalitions) / len(coalitions)

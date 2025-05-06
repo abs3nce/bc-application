@@ -3,10 +3,9 @@
 
 from __future__ import annotations
 from itertools import combinations
-from typing import Dict, List, Optional
 
 from python_reflex.backend.ComputeContext import Algorithm
-from ..UtilityService import UtilityService
+from python_reflex.backend.services.UtilityService import UtilityService
 from ..classes.Agent import Agent
 from ..classes.Coalition import Coalition
 from ..classes.CoalitionStructure import CoalitionStructure
@@ -14,7 +13,7 @@ from ..classes.IntegerPartition import IntegerPartition
 from ..classes.IntegerPartitionTable import IntegerPartitionTable
 from ..classes.Subspace import Subspace
 from ..classes.SubspaceTable import SubspaceTable
-from ..visualizer.StepsCreationService import StepCreationService
+from python_reflex.backend.services.StepsCreationService import StepCreationService
 
 debug = True
 
@@ -39,13 +38,12 @@ class IP(Algorithm):
     def __init__(self, agents: frozenset[Agent], characteristic_function: dict[frozenset[Agent], float]):
         super().__init__(agents, characteristic_function)
         self.nof_agents = len(self.agents)
-        self.integer_partition_table: IntegerPartitionTable = IntegerPartitionTable(self, {})
-        self.subspace_table: SubspaceTable = SubspaceTable(self, {})
+        self.integer_partition_table: IntegerPartitionTable = IntegerPartitionTable({})
+        self.subspace_table: SubspaceTable = SubspaceTable({})
         self.UB: float = float("inf")
         self.LB: float = float("-inf")
         self.best_value: float = float("-inf")
         self.best_structure: set[Coalition] = set()
-        self.steps = []
         self.search_data = {}
         self.should_prune = False
         self.current_step = 1
@@ -54,7 +52,7 @@ class IP(Algorithm):
         coalition_structures: list[CoalitionStructure] = []
 
         agents: set[Agent] = set(self.agents)
-        coalition_structures.append(CoalitionStructure({Coalition(self, frozenset(agents))}))
+        coalition_structures.append(CoalitionStructure({Coalition(self.v, frozenset(agents))}))
 
         for i in range(1, self.nof_agents):
             for coalition in combinations(self.agents, i):
@@ -62,8 +60,8 @@ class IP(Algorithm):
                 complement = agents - set(coalition)
 
                 coalition_structure = CoalitionStructure({
-                    Coalition(self, frozenset(coalition)),
-                    Coalition(self, frozenset(complement))
+                    Coalition(self.v, frozenset(coalition)),
+                    Coalition(self.v, frozenset(complement))
                 })
 
                 for cs in coalition_structures:
@@ -76,7 +74,7 @@ class IP(Algorithm):
         for cs in coalition_structures:
             coalition_structures_dict[cs] = cs.value()
 
-        self.steps.append(StepCreationService.create_ip_initial_beta_step(
+        self.steps.append(StepCreationService.ip_initial_beta(
             step=self.current_step,
             nof_agents=self.nof_agents,
             coalition_structures_dict=coalition_structures_dict,
@@ -89,33 +87,33 @@ class IP(Algorithm):
         for k in range(1, self.nof_agents + 1):
             coalitions = set()
             for coalition in combinations(self.agents, k):
-                coalitions.add(Coalition(self, frozenset(coalition)))
+                coalitions.add(Coalition(self.v, frozenset(coalition)))
 
-            integer_partition = IntegerPartition(self, k, coalitions)
-            self.integer_partition_table.add_partition(k, integer_partition)
+            integer_partition = IntegerPartition(k, coalitions)
+            self.integer_partition_table.add_partition(integer_partition)
 
         self.steps.append(
-            StepCreationService.create_ip_integer_partition_table_step(
+            StepCreationService.ip_integer_partition_table(
                 step=self.current_step,
                 table=self.integer_partition_table.table,
             ))
 
         self.current_step += 1
 
-    def generate_subspaces(self):
+    def generate_subspace_table(self):
         partitions: list[tuple[int, ...]] = list(
             set(tuple(sorted(partition)) for partition in UtilityService.generate_integer_partitions(self.nof_agents)))
 
         for partition in partitions:
-            subspace = Subspace(self, partition, self.integer_partition_table)
-            self.subspace_table.add_subspace(tuple(partition), subspace)
+            subspace = Subspace(partition, self.integer_partition_table)
+            self.subspace_table.add_subspace(subspace)
 
         self.steps.append(
-            StepCreationService.create_ip_subspace_table_step(
+            StepCreationService.ip_subspace_table(
                 step=self.current_step,
                 nof_agents=self.nof_agents,
                 subspace_table=self.subspace_table.table,
-                ip_instance=self
+                v=self.v
             )
         )
 
@@ -128,7 +126,7 @@ class IP(Algorithm):
             [subspace.average_value for subspace in self.subspace_table.table.values()])
 
         self.steps.append(
-            StepCreationService.create_ip_set_global_bounds_step(
+            StepCreationService.ip_global_bounds(
                 step=self.current_step,
                 upper_bound=self.UB,
                 lower_bound=self.LB,
@@ -148,11 +146,11 @@ class IP(Algorithm):
                 removed_counter += 1
 
         self.steps.append(
-            StepCreationService.create_ip_prune_subspaces_step(
+            StepCreationService.ip_pruning(
                 step=self.current_step,
                 nof_agents=self.nof_agents, lower_bound=self.LB, subspace_table_before_pruning=copy,
                 subspace_table_after_pruning=self.subspace_table.table,
-                ip_instance=self
+                v=self.v
             )
         )
         del copy
@@ -160,8 +158,6 @@ class IP(Algorithm):
         self.current_step += 1
 
     def search_subspace(self, subspace_sizes: tuple[int, ...], traversal_dict: dict):
-
-        # this data is bound to the whole search of this supplied subspace
         self.search_data[subspace_sizes] = {
             "subspace": subspace_sizes,  # subspace identifier
             "before_search_best_coalition_structure": (self.best_structure, self.best_value),
@@ -215,9 +211,9 @@ class IP(Algorithm):
                 # compute the estimated max CS value achievable from this branch at this point
                 remaining_depth = len(subspace_sizes) - subspace_level_depth - 1
                 max_possible_value = current_structure_value + coalition_value
-                max_possible_value_str_names = f"v({current_structure}) + v({coalition})"
+                max_possible_value_str_names = f"V({current_structure}) + v({coalition})"
                 max_possible_value_str_values = f"{current_structure_value} + {coalition_value}"
-                max_possible_value_str_names_math_expression = f"v({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
+                max_possible_value_str_names_math_expression = f"V({StepCreationService.parse_to_math_str(current_structure)}) + v({StepCreationService.parse_to_math_str(coalition)})"
 
                 for i in range(remaining_depth):
                     next_subspace_size = subspace_sizes[subspace_level_depth + 1 + i]
@@ -234,9 +230,9 @@ class IP(Algorithm):
                 if max_possible_value < self.best_value:
                     current_recursion_data[coalition_frozen]["continue"] = False
                     current_recursion_data[coalition_frozen][
-                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < v(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
+                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < V(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
                     current_recursion_data[coalition_frozen][
-                        "max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt v(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
+                        "max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt V(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
                     current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
                     current_recursion_data[coalition_frozen]["current_best_structure"] = self.best_structure
                     current_recursion_data[coalition_frozen]["current_lower_bound"] = self.LB
@@ -247,13 +243,13 @@ class IP(Algorithm):
                 current_recursion_data[coalition_frozen][
                     "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
 
-                # new recursion with the subtree's [continue] dict
+                # new recursion with the subtree directly
                 value, structure = deep_search(
                     subspace_level_depth=subspace_level_depth + 1,
-                    current_structure=current_structure.union({Coalition(self, frozenset(coalition))}),
+                    current_structure=current_structure.union({Coalition(self.v, frozenset(coalition))}),
                     current_structure_value=current_structure_value + coalition_value,
                     current_recursion_data=current_recursion_data[coalition_frozen]["deeper_search"],
-                    current_traversal_dict=subtree.get("continue", {})
+                    current_traversal_dict=subtree
                 )
 
                 # evaluate values and write results to recursive structure
@@ -306,11 +302,9 @@ class IP(Algorithm):
         current_recursion_data["after_search_best_coalition_structure"] = (structure, value)
         current_recursion_data["after_search_lower_bound"] = self.LB
 
-        log(0, "------------------------------------------------------------------------------------")
-
         return value, structure
 
-    def dfs_unique_coalition_structures(self, current_subspace: tuple[int, ...]):
+    def dfs_unique_cs_list(self, current_subspace: tuple[int, ...]):
         paths = []
         agents: set[Agent] = set(self.agents)
 
@@ -340,14 +334,14 @@ class IP(Algorithm):
         return paths
 
     @staticmethod
-    def convert_list_of_cs_to_traversal_dict(structures: list[list[list["Agent"]]]) -> dict:
+    def cs_list_to_traversal_dict(structures: list[list[list["Agent"]]]) -> dict:
         def insert_structure(d: dict, structure: list[list["Agent"]], depth: int = 0):
             if depth >= len(structure):
                 return
             key = frozenset(structure[depth])
             if key not in d:
-                d[key] = {"continue": {}}
-            insert_structure(d[key]["continue"], structure, depth + 1)
+                d[key] = {}
+            insert_structure(d[key], structure, depth + 1)
 
         traversal_dict = {}
         for structure in structures:
@@ -356,24 +350,25 @@ class IP(Algorithm):
         return traversal_dict
 
     def print_traversal_dict(self, d: dict, indent: int = 0):
-        for key, value in d.items():
+        for key, subtree in d.items():
             print("  " * indent + f"{sorted(list(key))}")
-            if "continue" in value and value["continue"]:
-                print("  " * (indent + 1) + "↓")
-                self.print_traversal_dict(value["continue"], indent + 2)
+            if subtree:
+                print("  " * (indent + 1) + "v")
+                self.print_traversal_dict(subtree, indent + 2)
 
     def search_remaining_subspaces(self):
         while self.subspace_table.table:
             sorted_subspaces = sorted(
-                self.subspace_table.table.items(),
-                key=lambda x: x[1].max_value,
+                self.subspace_table.table.values(),
+                key=lambda x: x.max_value,
                 reverse=True
             )
 
             if not sorted_subspaces:
                 raise ValueError("All subspaces pruned")
 
-            subspace_sizes, subspace = sorted_subspaces[0]
+            subspace = sorted_subspaces[0]
+            subspace_sizes = subspace.sizes
 
             if subspace.max_value < self.LB:
                 self.subspace_table.remove_subspace(subspace_sizes)
@@ -384,13 +379,13 @@ class IP(Algorithm):
             print(f"Current subspace: {subspace_sizes}")
 
             # list of coalition structures - list of coalitions - list of agents
-            structures: list[list[list[Agent]]] = self.dfs_unique_coalition_structures(subspace_sizes)
+            structures: list[list[list[Agent]]] = self.dfs_unique_cs_list(subspace_sizes)
             for structure in structures:
                 print(f"Structure: {[s for s in structure]}")
 
             # create a traversal dictionary that will be given to the process method to control
             # the flow of the IP subspace search (search only the structures in given order from the dict)
-            traversal_dict = self.convert_list_of_cs_to_traversal_dict(structures)
+            traversal_dict = self.cs_list_to_traversal_dict(structures)
             print("Traversal dict:")
             self.print_traversal_dict(traversal_dict)
 
@@ -401,7 +396,7 @@ class IP(Algorithm):
             pretty_print_search_data(current_search_data, 0)
 
             self.steps.append(
-                StepCreationService.create_ip_subspace_search_step(
+                StepCreationService.ip_subspace_search(
                     current_step=self.current_step,
                     agents=self.agents,
                     search_data=current_search_data,
@@ -420,13 +415,13 @@ class IP(Algorithm):
     def run(self) -> tuple[float, set[frozenset[Agent]]]:
         self.set_initial_beta(),
         self.generate_integer_partition_table()
-        self.generate_subspaces()
+        self.generate_subspace_table()
         self.set_global_bounds()
         self.prune_unpromising_subspaces()
         self.search_remaining_subspaces()
 
         self.steps.append(
-            StepCreationService.create_ip_result_step(
+            StepCreationService.ip_result(
                 step=self.current_step,
                 best_value=self.best_value,
                 best_structure=self.best_structure,

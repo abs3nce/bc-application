@@ -13,7 +13,6 @@ def default_layout(page_content: rx.Component, *args, **kwargs) -> rx.Component:
             rx.box(
                 page_content,
                 width="100%",
-                height="100vh",
                 overflow_y="scroll",
                 justify="center",
                 padding="24px"

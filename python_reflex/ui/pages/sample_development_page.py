@@ -2,19 +2,20 @@ import reflex as rx
 
 from python_reflex.ui.components.content_block import content_block
 from python_reflex.ui.components.math_cell import math_cell
-from python_reflex.ui.components.section_title import section_title
 from python_reflex.ui.core.layout import default_layout
 
 
 def sample_development_page() -> rx.Component:
     return default_layout(
         rx.vstack(
-            section_title("Príklad 1: Startup"),
-
             content_block(
                 rx.markdown(
-                    "Majme skupinu developérov Alicu `A`, Borisa `B` a Cyrila `C`. Títo jednotlivci by chceli spolu založiť nový startup ale nevedia, do akých skupín sa rozdeliť. Každý z nich má nejakú mieru znalostí v následujúcich okruhoch: "
-                    "Front-End Vývoj `FE`, Back-End Vývoj `BE` a Databázy `DB`. Tieto miery sú vyjadrené v následujúcej tabulke pre každého z developérov:"
+                    """
+                    # Príklad 1: Software developéri
+                    
+                    Majme skupinu developérov Alicu `A`, Borisa `B` a Cyrila `C`. Títo jednotlivci by chceli spolu založiť nový startup ale nevedia, do akých skupín sa rozdeliť. Každý z nich má nejakú mieru znalostí v následujúcich okruhoch: 
+                    Front-End Vývoj `FE`, Back-End Vývoj `BE` a Databázy `DB`. Tieto miery sú vyjadrené v následujúcej tabulke pre každého z developérov:
+                    """
                 )
             ),
 
