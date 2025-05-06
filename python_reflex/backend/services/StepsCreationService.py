@@ -3,10 +3,10 @@ from __future__ import annotations
 import re
 from itertools import permutations, combinations
 
-from typing import TYPE_CHECKING, Dict, Tuple, List, FrozenSet, Literal, Union, Optional, Set
+from typing import TYPE_CHECKING, Dict, Tuple, List, FrozenSet, Optional, Set
 import graphviz
 
-from python_reflex.backend.UtilityService import UtilityService
+from python_reflex.backend.services.UtilityService import UtilityService
 from python_reflex.backend.classes.Agent import Agent
 from python_reflex.backend.classes.Coalition import Coalition
 from python_reflex.backend.classes.CoalitionStructure import CoalitionStructure
@@ -25,7 +25,7 @@ from python_reflex.backend.visualizer.ip.StepIPSubspaceSearch import StepIPSubsp
 from python_reflex.backend.visualizer.ip.StepIPSubspaceTable import StepIPSubspaceTable
 
 if TYPE_CHECKING:
-    from python_reflex.backend.algorithms.IP import IP
+    pass
 
 
 class StepCreationService:

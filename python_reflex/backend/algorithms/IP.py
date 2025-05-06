@@ -3,10 +3,9 @@
 
 from __future__ import annotations
 from itertools import combinations
-from typing import Dict, List, Optional
 
 from python_reflex.backend.ComputeContext import Algorithm
-from ..UtilityService import UtilityService
+from python_reflex.backend.services.UtilityService import UtilityService
 from ..classes.Agent import Agent
 from ..classes.Coalition import Coalition
 from ..classes.CoalitionStructure import CoalitionStructure
@@ -14,7 +13,7 @@ from ..classes.IntegerPartition import IntegerPartition
 from ..classes.IntegerPartitionTable import IntegerPartitionTable
 from ..classes.Subspace import Subspace
 from ..classes.SubspaceTable import SubspaceTable
-from ..visualizer.StepsCreationService import StepCreationService
+from python_reflex.backend.services.StepsCreationService import StepCreationService
 
 debug = True
 

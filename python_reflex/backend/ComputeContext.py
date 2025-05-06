@@ -2,7 +2,7 @@ from typing import Literal
 
 from .classes.Agent import Agent
 
-from .classes.Algorithm import Algorithm
+from python_reflex.backend.algorithms.Algorithm import Algorithm
 
 from .algorithms.DP import DP
 from .algorithms.IP import IP
