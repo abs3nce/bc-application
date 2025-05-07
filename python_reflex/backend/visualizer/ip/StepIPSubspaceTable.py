@@ -62,20 +62,12 @@ class StepIPSubspaceTable(BaseStep):
                 collapsible=True,
                 width="100%"
             ),
-            rx.flex(
-                rx.box(
-                    rx.markdown(self.step_description),
-                    width="60%"
-                ),
-                rx.box(
-                    rx.html(f"""
+            rx.box(
+                rx.markdown(self.step_description),
+            ),
+            rx.box(
+                rx.html(f"""
                 <div style="width=100%">{self.diagram_svg}</div>
                 """),
-
-                    width="40%"
-                ),
-                flex_direction="row",
-                align="end",
-                justify="between"
-            )
+            ),
         )

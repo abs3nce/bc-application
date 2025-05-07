@@ -30,8 +30,9 @@ class StepIPIntegerPartitionTable(BaseStep):
                                 Tieto hodnoty budú reprezentovanť maximálnu a priemernú hodnotu, ktorú je možno získať z partície veľkosti $i$.
                                 Následne, v ďalšom kroku, bude možné na základe týchto hodnôt vypočítať ohodnotenia pre jednotlivé podpriestory stavového priestoru.
                                 
-                                Hodnoty $Max^N_i$ a $Avg^N_i$ je možno vypočítať pomocou následujúcich vzorcov: - $Max^N_i = max_{C \\subseteq N: |C| = i} v(C)$, teda $Max^N_i$ je hodnotou maximálnej koalície zo všetkých koalícií $C$ partície o veľkosti $i$.
-                                - $Avg^N_i = \\frac{1}{i} \\sum_{C \\subseteq N: |C| = i} v(C)$, teda $Avg^N_i$ je priemernou hodnotou koalícií $C$ z partície o veľkosti $i$.
+                                Hodnoty $Max^N_i$ a $Avg^N_i$ je možno vypočítať pomocou následujúcich vzorcov: 
+                                - $Max^N_i = max_{C \\subseteq N: |C| = i} v(C)$, teda $Max^N_i$ je hodnotou maximálnej koalície zo všetkých koalícií $C$ partície o veľkosti $i$.
+                                - $Avg^N_i = avg_{C \\subseteq N: |C| = i} v(C)$, teda $Avg^N_i$ je priemernou hodnotou koalícií $C$ z partície o veľkosti $i$.
                                 
                                 V nadviazaní na príklad z prechádzajúceho kroku, kde $N = \{a,b,c,d\}$ a charakteristická funkcia $v(C)$:
                                 

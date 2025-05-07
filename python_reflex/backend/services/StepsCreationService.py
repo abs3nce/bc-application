@@ -348,6 +348,8 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
             max_coalition[1]) + r"$"
 
         step_description1 = rf"""
+V tomto kroku sa bude počítať určitá garancia kvality riešenia nájdeného po prejdení $2^n-1$ koaličných štruktúr. Garancia kvality tohoto riešenia bude udaná ako pomer jej hodnoty ku optimistickej hodnote optimálnej koaličnej štruktúry.
+
 ## Horná hranica optimálnej koaličnej štruktúry 
 Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\
 Predbežný odhad hodnoty je potom ${nof_agents} \times {max_coalition[1]} = {nof_agents * max_coalition[1]}$ a to je teda aj horná hranica hodnoty optimálnej koaličnej štruktúry.
@@ -390,9 +392,10 @@ Hodnota $\beta = {nof_agents}$ hovorí, že hodnota tejto koaličnej štruktúry
         title: str = f"# Krok {step}: Tabuľka maximálnych a priemerných hodnôt jednotlivých veľkostí koalícií"
         partition_sizes = [size for size in table.keys()]
         step_description: str = f"""
-V tomto kroku sa všetky koalície agentov $C$ množiny $N$ rozdelia do partícií podľa svojej veľkosti $|C|$. 
-Pre každú veľkosť partície koalícií $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$ je vypočítaná maximálna hodnota
-$Max^N_i$ a priemerná hodnota $Avg^N_i$ z hodnôt koalícií.
+V tomto kroku sa všetky koalície agentov $C$ množiny $N$ rozdelia do takzvaných partícií podľa svojej veľkosti $|C|$. 
+Pre každú takúto veľkosť partície koalícií $i \\in {r"\{" + ", ".join(str(size) for size in partition_sizes) + r"\}"}$ sú pomocou koalícií v nich ($C: |C| = i$) vypočítané hodnoty:
+- jej maximálna hodnota $Max^N_i = max_{r"{C \subseteq N: |C| = i}"} v(C)$
+- jej priemerná hodnota $Avg^N_i = avg_{r"{C \subseteq N: |C| = i}"} v(C)$ 
 
 Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie podpriestorov koaličných štruktúr v ďalšom kroku.
 """
@@ -429,9 +432,13 @@ Tieto hodnoty $Max^N_i$ a $Avg^N_i$ budú následne použité na ohodnotenie pod
 
         step_description: str = f"""
 # Výpočet ohodnotení jednotlivých podpriestorov
-Platí, že $|N| = {nof_agents}$ a teda celočíselné rozklady sú: {integer_partitions_of_nof_agents_str}.
 
-Pre každý podpriestor $I \\in \\mathcal{r"{I}^n"}$ je potrebné vypočítať hodnoty $UB^N_I$ a $LB^N_I$:
+V tomto kroku sa pomocou hodnôt $Max^N_i$ a $Avg^N_i$ z predchádzajúcej tabuľky partícií vypočítajú ohodnoteni jednotlivých podpriestorov koaličných štruktúr.
+Tie sú vytvorené rozdelením celého stavového priestoru koaličných štruktúr podľa takzvaného celočíselného rozkladu čísla $n$.
+
+Platí, že $n = |N| = {nof_agents}$ a jeho celočíselné rozklady sú: {integer_partitions_of_nof_agents_str}.
+
+Pre každý podpriestor identifikovaný rozkladom $I \\in \\mathcal{r"{I}^n"}$ je nutné vypočítať ohodnotenia $UB^N_I$ a $LB^N_I$:
 - $UB^N_I = \\sum_{r"{i \in I}"} I(i) \\times Max^N_i$
 - $LB^N_I = \\sum_{r"{i \in I}"} I(i) \\times Avg^N_i$
 
