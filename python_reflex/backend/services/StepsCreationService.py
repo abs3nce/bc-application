@@ -336,7 +336,17 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
 
         # render
         diagram_svg = dot.pipe(format='svg').decode("utf-8")
-        diagram_svg = StepCreationService.diagram_width_fix(diagram_svg)
+
+        diagram_svg = re.sub(r'\s(width|height)="[^"]+"', '', diagram_svg)
+
+        if "viewBox" not in diagram_svg:
+            diagram_svg = re.sub(r'(<svg[^>]+)', r'\1 viewBox="0 0 1000 1000"', diagram_svg)
+
+        diagram_svg = re.sub(
+            r'(<svg[^>]+)',
+            r'\1 style="max-height:300px; max-width:100%; height:auto; width:100%; display:block;"',
+            diagram_svg
+        )
 
         title = fr"""
 # Krok {step}: Počiatočná garancia kvality riešenia $\beta$ 
@@ -348,7 +358,7 @@ Aktuálne je spracovávaná {iteration}. koalícia v rámci koaličnej štruktú
             max_coalition[1]) + r"$"
 
         step_description1 = rf"""
-V tomto kroku sa bude počítať určitá garancia kvality riešenia nájdeného po prejdení $2^n-1$ koaličných štruktúr. Garancia kvality tohoto riešenia bude udaná ako pomer jej hodnoty ku optimistickej hodnote optimálnej koaličnej štruktúry.
+V tomto kroku sa bude počítať určitá garancia kvality riešenia nájdeného po prejdení $2^{r"n-1"}$ koaličných štruktúr. Garancia kvality tohoto riešenia bude udaná ako pomer jej hodnoty ku optimistickej hodnote optimálnej koaličnej štruktúry.
 
 ## Horná hranica optimálnej koaličnej štruktúry 
 Predbežný odhad hodnoty optimálnej koaličnej štruktúry je odvodený z počtu agentov $|N| = {nof_agents}$ a hodnoty koalície s najvyššou hodnotou {max_string}.\

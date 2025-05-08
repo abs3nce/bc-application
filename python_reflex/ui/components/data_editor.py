@@ -205,6 +205,8 @@ class DataEditorState(rx.State):
         if validation_error:
             return validation_error
 
+        form_data.pop("nof_agents", None)
+
         async with self:
             self.is_loading = True
 
@@ -242,20 +244,38 @@ class DataEditorState(rx.State):
 def data_editor() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.hstack(
-                rx.text("Zvolený algoritmus:"),
-                rx.radio(
-                    ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
-                    on_change=DataEditorState.handle_change_algorithm,
-                    direction="column",
-                    default_value="Dynamic Programming (DP)"
+            rx.markdown(
+                r"""
+                # Ako používať tento nástroj:
+                """
+            ),
+            rx.vstack(
+                rx.markdown(
+                    r"""
+                    ## 1. Zvoľ algoritmus
+                    Kroky zvoleného algoritmu budú následne vizualizované vo forme kolapsovateľných blokov.
+                    """
                 ),
-                align="start"
+                rx.hstack(
+                    rx.text("Zvolený algoritmus:"),
+                    rx.radio(
+                        ["Dynamic Programming (DP)", "Integer Partitioning (IP)"],
+                        on_change=DataEditorState.handle_change_algorithm,
+                        direction="column",
+                        default_value="Dynamic Programming (DP)"
+                    ),
+                    align="start"
+                ),
             ),
 
-            rx.heading("Charakteristická funkcia", id="data_editor"),
-
-            rx.vstack(
+            rx.form(
+                rx.markdown(
+                    r"""
+                    ## 2. Zadaj požadovaný počet agentov systému
+                    Tento počet je z dôvodu prehľadnosti vizualizácie obmedzený na maximálne 7 agentov. Minimum sú 2 agenti. Akciou zmeny je vygenerovaná nová tabuľka charakteristickej funkcie $v()$, do ktorej je moźné zadať jednotlivé ohodnotenia $v(C)$ všetkých možných koalícií $C$.
+                    Preddefinovaná hodnota pre všetky koalície $C$ je $0$. 
+                    """
+                ),
                 rx.hstack(
                     rx.text("Požadovaný počet agentov:"),
                     rx.input(
@@ -269,37 +289,7 @@ def data_editor() -> rx.Component:
                     # rx.button("Potvrdiť", on_click=DataEditorState.handle_generate_table),
                     align="center"
                 ),
-                rx.flex(
-                    rx.button(
-                        rx.markdown("Príklad 1: Software developéri $v()$"),
-                        on_click=DataEditorState.handle_generate_table_software_developers,
-                    ),
-                    rx.button(
-                        rx.markdown("Príklad 2: Frostpunk $v()$"),
-                        on_click=DataEditorState.handle_generate_table_frostpunk,
-                    ),
-                    rx.button(
-                        rx.markdown("Príklad 3: Jedlá $v()$"),
-                        on_click=DataEditorState.handle_generate_table_foods,
-                    ),
-                    rx.button(
-                        rx.markdown("Funkcia $v1()$"),
-                        on_click=DataEditorState.handle_generate_table_v1,
-                    ),
-                    rx.button(
-                        rx.markdown("Funkcia $v2()$"),
-                        on_click=DataEditorState.handle_generate_table_v2,
-                    ),
-                    rx.button(
-                        rx.markdown("Funkcia $v3()$"),
-                        on_click=DataEditorState.handle_generate_table_v3,
-                    ),
-                    spacing="4"
-                ),
-                spacing="4"
-            ),
 
-            rx.form(
                 rx.vstack(
                     rx.hstack(
                         rx.foreach(
@@ -333,10 +323,65 @@ def data_editor() -> rx.Component:
                             )
                         )
                     ),
+
+                    rx.markdown(
+                        r"""
+                        ## 3. Preddefinované funkcie
+                        Ak chceš použit preddefinované charakteristické funkcie z príkladov v sekcií [Príklady](/samples), klikni na tlačidlo označené ako $\ldots v()$. 
+                        
+                        Zvolenie jednej z ponúkaných funkcií automaticky doplní hodnoty do tabuľky.
+                        """
+                    ),
+                    rx.flex(
+                        rx.button(
+                            rx.markdown("Príklad 1: Software developéri $v()$"),
+                            on_click=DataEditorState.handle_generate_table_software_developers,
+                            type="button"
+                        ),
+                        rx.button(
+                            rx.markdown("Príklad 2: Frostpunk $v()$"),
+                            on_click=DataEditorState.handle_generate_table_frostpunk,
+                            type="button"
+                        ),
+                        rx.button(
+                            rx.markdown("Príklad 3: Jedlá $v()$"),
+                            on_click=DataEditorState.handle_generate_table_foods,
+                            type="button"
+                        ),
+                        rx.button(
+                            rx.markdown("Funkcia $v1()$"),
+                            on_click=DataEditorState.handle_generate_table_v1,
+                            type="button"
+                        ),
+                        rx.button(
+                            rx.markdown("Funkcia $v2()$"),
+                            on_click=DataEditorState.handle_generate_table_v2,
+                            type="button"
+                        ),
+                        rx.button(
+                            rx.markdown("Funkcia $v3()$"),
+                            on_click=DataEditorState.handle_generate_table_v3,
+                            type="button"
+                        ),
+                        spacing="4"
+                    ),
+                    rx.markdown(
+                        r"""
+                        ## 4. Potvrdenie hodnôt
+                        Pre započatie výpočtu a vizualizáciu krokov zvoleného algoritmu potvrď vstupné hodnoty pomocou tlačidla "Potvrdiť hodnoty a vizualizovať príklad".
+                        """
+                    ),
                     rx.button("Potvrdiť hodnoty a vizualizovať príklad", type="submit"),
                 ),
                 on_submit=DataEditorState.handle_submit,
             ),
+            rx.markdown(
+                r"""
+                ## 5. Prezeranie krokov
+                Následne je možné si jednotlivé kroky algoritmu prezerať klikaním na vygenerované kolapsovateľné bloky, ktoré ich reprezentujú.
+                V rámci väčšiny krokov je možné si zobraziť aj podrobnú teóriu daného kroku kliknutím na modrý kolapsovateľný blok označený "Klikni pre zobrazenie teórie ku tomuto kroku".
+                """
+            )
         ),
         width="100%",
         on_mount=DataEditorState.on_load,

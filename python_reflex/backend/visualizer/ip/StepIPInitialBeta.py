@@ -15,7 +15,7 @@ class StepIPInitialBeta(BaseStep):
         return rx.box(
             rx.accordion.root(
                 rx.accordion.item(
-                    header=rx.heading("Teória ku tomuto kroku"),
+                    header=rx.heading("Klikni pre zobrazenie teórie ku tomuto kroku"),
                     content=rx.box(
                         rx.markdown(
                             """
@@ -65,9 +65,17 @@ class StepIPInitialBeta(BaseStep):
             ),
 
             rx.markdown(self.step_description1),
-            rx.html(f"""
-            <div style="width=100%">{self.diagram_svg}</div>
-            """),
+            rx.box(
+                rx.html(self.diagram_svg),
+                style={
+                    "maxHeight": "300px",
+                    "maxWidth": "100%",
+                    "width": "100%",
+                    "height": "auto",
+                    "overflow": "hidden",
+                    "display": "block",
+                }
+            ),
             rx.markdown(self.step_description2),
             width="100%",
         )

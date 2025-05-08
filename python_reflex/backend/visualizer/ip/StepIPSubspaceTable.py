@@ -14,7 +14,7 @@ class StepIPSubspaceTable(BaseStep):
         return rx.box(
             rx.accordion.root(
                 rx.accordion.item(
-                    header=rx.heading("Teória ku tomuto kroku"),
+                    header=rx.heading("Klikni pre zobrazenie teórie ku tomuto kroku"),
                     content=rx.box(
                         rx.markdown(
                             """
@@ -62,12 +62,24 @@ class StepIPSubspaceTable(BaseStep):
                 collapsible=True,
                 width="100%"
             ),
-            rx.box(
-                rx.markdown(self.step_description),
-            ),
-            rx.box(
-                rx.html(f"""
+
+            rx.flex(
+                rx.box(
+                    rx.markdown(self.step_description),
+                    width="60%"
+                ),
+                rx.box(
+                    rx.html(f"""
                 <div style="width=100%">{self.diagram_svg}</div>
-                """),
-            ),
+                """, width="100%"),
+                    width="40%",
+                    display="flex",
+                    justify_content="flex-end",
+                    align_items="flex-end"
+                ),
+                direction="row"
+            )
+
+
+
         )
