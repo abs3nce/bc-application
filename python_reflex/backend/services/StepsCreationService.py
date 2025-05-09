@@ -1133,7 +1133,7 @@ Po dokončení prehľadávania tohoto podpriestoru sú k dispozícií následuj�
 - Najlepšia štruktúra a jej hodnota pred započatím vyhľadávania a po jeho ukončení:
   - {cs_before_str}
   - {cs_after_str}
-- Hodnota $LB^N_I$ pred započatím vyhľadávania a po jeho ukončení:
+- Hodnota $LB^*$ pred započatím vyhľadávania a po jeho ukončení:
   - Pred: ${search_data["before_search_lower_bound"]}$ 
   - Po: ${search_data["after_search_lower_bound"]}$
   {f"- Keďže ${search_data["after_search_lower_bound"]} \gt {search_data["before_search_lower_bound"]}$, tak po tomto kroku sa bude opakovať odstraňovanie neperspektívnych podpriestorov."

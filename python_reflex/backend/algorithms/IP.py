@@ -219,7 +219,7 @@ class IP(Algorithm):
                     next_subspace_size = subspace_sizes[subspace_level_depth + 1 + i]
                     max_value = self.integer_partition_table.table[next_subspace_size].max_value
                     max_possible_value += max_value
-                    max_possible_value_str_names += f" + Max^{next_subspace_size}"
+                    max_possible_value_str_names += f" + Max{next_subspace_size}"
                     max_possible_value_str_names_math_expression += f" + Max^N_{next_subspace_size}"
                     max_possible_value_str_values += f" + {max_value}"
 
@@ -230,7 +230,7 @@ class IP(Algorithm):
                 if max_possible_value < self.best_value:
                     current_recursion_data[coalition_frozen]["continue"] = False
                     current_recursion_data[coalition_frozen][
-                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < V(CS{r"^{**}"})\n{max_possible_value} < {self.best_value}"
+                        "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} < V(CS**)\n{max_possible_value} < {self.best_value}"
                     current_recursion_data[coalition_frozen][
                         "max_possible_value_math_expression"] = max_possible_value_str_math_expression + f"{r"\rightarrow"}{max_possible_value} \lt V(CS{r"^{**}"}){r"\rightarrow"}{max_possible_value} \lt {self.best_value}"
                     current_recursion_data[coalition_frozen]["current_best_value"] = self.best_value
@@ -241,7 +241,7 @@ class IP(Algorithm):
                 # proceed in search of branch (estimated value is at least the current best)
                 current_recursion_data[coalition_frozen]["continue"] = True
                 current_recursion_data[coalition_frozen][
-                    "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS{r"^{**}"})\n{max_possible_value} >= {self.best_value}"
+                    "max_possible_value"] = max_possible_value_str + f"\n{max_possible_value} >= v(CS**)\n{max_possible_value} >= {self.best_value}"
 
                 # new recursion with the subtree directly
                 value, structure = deep_search(
