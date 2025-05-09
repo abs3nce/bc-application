@@ -93,7 +93,7 @@ def sample_foods_page() -> rx.Component:
                         """
                         ## Hodnoty súčinnosti jedál
                         
-                        Pre odvodenie toho, ako sa ku sebe 2 jedlá hodia, je vyplnená tabulka (relácia) synergie (súčinnosti) $S$. Ich súčinnosť
+                        Pre odvodenie toho, ako sa ku sebe 2 jedlá hodia, je vyplnená tabuľka (relácia) synergie (súčinnosti) $S$. Ich súčinnosť
                         môže byť:
                         - 0 - ich spojenie nepovažujeme za nežiadané ani žiadané, ich spojenie vnímame neutrálne 
                         - Kladné - ich spojenie považujeme za chutné, hodnota určuje ako moc chutné
@@ -103,7 +103,7 @@ def sample_foods_page() -> rx.Component:
                     rx.table.root(
                         rx.table.header(
                             rx.table.row(
-                                rx.table.cell(rx.markdown("Tabulka $S$")),
+                                rx.table.cell(rx.markdown("Tabuľka $S$")),
                                 rx.table.cell("Rajčinová polievka"),
                                 rx.table.cell("Ryža"),
                                 rx.table.cell("Zemiaky"),

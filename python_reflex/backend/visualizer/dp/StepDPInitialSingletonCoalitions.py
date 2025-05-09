@@ -22,11 +22,11 @@ class StepDPInitialSingletonCoalitions(BaseStep):
                             """
                             Algoritmus `DP` začína svoju činnosť inicializáciou tabuliek `f` a `t`.
                             Tabulky a ich význam:
-                            - tabulka $t$: obsahuje páry koalície $C$ a jej optimálneho rozdelenia na dve časti, alebo jej nerozdelenia.
+                            - tabuľka $t$: obsahuje páry koalície $C$ a jej optimálneho rozdelenia na dve časti, alebo jej nerozdelenia.
                             Príklad jedného záznamu je napríklad: 
                               - $\{a,b,c\}: \{\{a\}, \{b,c\}\}$, čo by znamenalo, že je výhodnejšie agentov koalície $C = \{a,b,c\}$ rozdeliť práve na tieto dve časti $C_1 = \{a\}$ a $C_2 = \{b,c\}$ pre vyšší zisk.
                               - $\{a,b,c\}: \{\{a,b,c\}\}$, čo by znamenalo, že agenti koalície $C = \{a,b,c\}$ majú najvyššiu hodnotu, ak ostanú nerozdelení, než ak by boli ľubovoľne inak rozdelení na dve časti.
-                            - tabulka $f$: obsahuje páry koalície $C$ a hodnoty jej optimálneho rozdelenia (alebo nerozdelenia).
+                            - tabuľka $f$: obsahuje páry koalície $C$ a hodnoty jej optimálneho rozdelenia (alebo nerozdelenia).
                             Príklad jedného záznamu je napríklad:
                               - $\{a,b,c\}: 100$, čo by znamenalo, že pre agentov koalície $C = \{a,b,c\}$ je možné maximálne dosiahnuť hodnotu $100$, či už pri ich rozdelení alebo nerozdelení.
                               

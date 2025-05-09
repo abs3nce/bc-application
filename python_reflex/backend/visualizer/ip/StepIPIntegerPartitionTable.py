@@ -42,7 +42,7 @@ class StepIPIntegerPartitionTable(BaseStep):
                                 
                                 sú koalície rozdelené do partícií, a pre každú sú vypočítané hodnoty $Max^N_i$ a $Avg^N_i$. Tento výpočet je zobrazený v nasledujúcej tabuľke:
                                 
-                                ![tabulka](/integer_partition_max_avg.svg)
+                                ![tabuľka](/integer_partition_max_avg.svg)
                                 
                                 """
                             )

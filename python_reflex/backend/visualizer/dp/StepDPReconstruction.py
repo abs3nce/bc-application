@@ -22,7 +22,7 @@ class StepDPReconstruction(BaseStep):
                             Tento krok sa vykonáva ako posledný a to po prehľadaní celého stavového priestoru.
                             Jeho úlohou je rekonštrukcia optimálnej koaličnej štruktúry na základe hodnôt tabulky $t$.
                             
-                            Tabulka $t$ už v tomto momente obsahuje všetky informácie o tom, ako deliť všetky možné 
+                            Tabuľka $t$ už v tomto momente obsahuje všetky informácie o tom, ako deliť všetky možné 
                             koalície $C$ na dve časti $C_1$ a $C_2$ (alebo nedeliť). Postupne sa to dá popísať 
                             následujúcim priechodom:
                             

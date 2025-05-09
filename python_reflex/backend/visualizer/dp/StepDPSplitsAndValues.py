@@ -37,8 +37,8 @@ class StepDPSplitsAndValues(BaseStep):
                             
                             # Uchovanie optimálnej hodnoty a rozdelenia koalície
                             Po priechode naprieč všetkými možnosťami rozdelení koalície $coalition$ sú pre túto koalíciu nastavené hodnoty $f(coalition)$ a $t(coalition)$ na $best\_value$ a $best\_split$.
-                            Tento cyklus zaistí, že pre každú koalíciu sa postupne vypočítava jej najväčšia možná hodnota pomocou hodnôt vypočítaných v predchádzajúcich iteráciách (tabulka $f$) a zároveň sa 
-                            uchovávajú aj jednotlivé kroky rozdelení koalície $coalition$ na dve časti pre konečnú rekonštrukciu optimálnej koaličnej štruktúry (tabulka $t$).
+                            Tento cyklus zaistí, že pre každú koalíciu sa postupne vypočítava jej najväčšia možná hodnota pomocou hodnôt vypočítaných v predchádzajúcich iteráciách (tabuľka $f$) a zároveň sa 
+                            uchovávajú aj jednotlivé kroky rozdelení koalície $coalition$ na dve časti pre konečnú rekonštrukciu optimálnej koaličnej štruktúry (tabuľka $t$).
                             """
                         )
                     )
