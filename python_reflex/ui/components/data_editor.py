@@ -379,7 +379,7 @@ def data_editor() -> rx.Component:
                 r"""
                 ## 5. Prezeranie krokov
                 Následne je možné si jednotlivé kroky algoritmu prezerať klikaním na vygenerované kolapsovateľné bloky, ktoré ich reprezentujú.
-                V rámci väčšiny krokov je možné si zobraziť aj podrobnú teóriu daného kroku kliknutím na modrý kolapsovateľný blok označený "Klikni pre zobrazenie teórie ku tomuto kroku".
+                V rámci väčšiny krokov je možné si zobraziť aj podrobnú teóriu daného kroku kliknutím na modrý kolapsovateľný blok označený "Klikni pre zobrazenie teórie k tomuto kroku".
                 """
             )
         ),

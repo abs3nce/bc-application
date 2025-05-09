@@ -16,7 +16,7 @@ class StepDPInitialSingletonCoalitions(BaseStep):
         return rx.box(
             rx.accordion.root(
                 rx.accordion.item(
-                    header=rx.heading("Klikni pre zobrazenie teórie ku tomuto kroku"),
+                    header=rx.heading("Klikni pre zobrazenie teórie k tomuto kroku"),
                     content=rx.box(
                         rx.markdown(
                             """
