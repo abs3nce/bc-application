@@ -29,7 +29,7 @@ class StepDPSplitsAndValues(BaseStep):
                             Tento krok je jednou iteráciou cyklu, ktorý prechádza celým stavovým priestorom možných koaličných štruktúr.
                             Riadenie celého cyklu je realizované následovne:
                             
-                            - Iterácia cez všetky koalície $coalition$ s navyšovaním veľkosti koalície od 1 do $|N|$.
+                            - Iterácia cez všetky koalície $coalition$ s navyšovaním veľkosti koalície od 2 do $|N|$.
                               - Pre každú takúto koalíciu $coalition$ sa:
                                 - inicializujú premenné $best\_value$ a $best\_split$, ktoré budú neskôr uchovávať najlepšiu hodnotu a rozdelenie koalície.
                                 Ich počiatočná hodnota je nastavená na hodnotu $v(coalition)$ a $\{coalition\}$ reprezentujúce hodnoty, ak by sa koalícia $coalition$ nerozdelila.

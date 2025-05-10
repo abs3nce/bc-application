@@ -40,8 +40,10 @@ class StepDPReconstruction(BaseStep):
                             Následne sa bude prechádzať všetkými koalíciami $C$ v rámci premennej $optimal\_structure$ 
                             (na začiatku len jedna - grand koalícia $N$).
                             Pri každom prechode cez koalíciu $C$ sa bude získavať z tabulky $t$ hodnota koalície $C$, $split = t(C)$.
-                            Ak je $split$ rovný $C$, tak to znamená, že je optimálne danú koalíciu $C$ nedeliť a pokračuje 
-                            sa na ďalšiu koalíciu v rámci $optimal\_structure$. Ak je $split$ rôzny od $C$, tak sa daná koalícia $C$ nahrádza
+                            Následne:
+                            - Ak je $split$ rovný $C$, tak to znamená, že je optimálne danú koalíciu $C$ nedeliť a pokračuje 
+                            sa na ďalšiu koalíciu v rámci $optimal\_structure$. 
+                            - Ak je $split$ rôzny od $C$, tak sa daná koalícia $C$ nahrádza
                             za hodnotu $split$ a pokračuje sa na ďalšiu koalíciu v rámci $optimal\_structure$.
                             
                             Po priechode cez všetky koalície v rámci $optimal\_structure$ sa robí rozhodnutie:
