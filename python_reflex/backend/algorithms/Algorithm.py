@@ -1,4 +1,3 @@
-# abstract class as interface for algorithms
 from abc import abstractmethod
 
 from python_reflex.backend.classes import Agent

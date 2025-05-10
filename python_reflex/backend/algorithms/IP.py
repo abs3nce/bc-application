@@ -1,6 +1,3 @@
-# TODO: this script will need some serious rewrite because types are all over the place
-# but works :)
-
 from __future__ import annotations
 from itertools import combinations
 
@@ -375,7 +372,6 @@ class IP(Algorithm):
                 continue
 
             # get all the non-redundant coalition structures in this subspace
-            # these CSs will be later on used in the search_subspace to control the
             print(f"Current subspace: {subspace_sizes}")
 
             # list of coalition structures - list of coalitions - list of agents
@@ -383,8 +379,7 @@ class IP(Algorithm):
             for structure in structures:
                 print(f"Structure: {[s for s in structure]}")
 
-            # create a traversal dictionary that will be given to the process method to control
-            # the flow of the IP subspace search (search only the structures in given order from the dict)
+            # create a traversal dictionary
             traversal_dict = self.cs_list_to_traversal_dict(structures)
             print("Traversal dict:")
             self.print_traversal_dict(traversal_dict)

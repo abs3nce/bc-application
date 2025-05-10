@@ -1024,19 +1024,6 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
         if len(paths) == 0:
             raise ValueError("No paths found")
 
-        # for path in paths:
-        #     print("PATH START: ---------------------------------")
-        #     for step in path:
-        #         for key, value in step.items():
-        #             if isinstance(value, dict):
-        #                 print(key)
-        #                 for k, v in value.items():
-        #                     print("\t", k, v)
-        #             else:
-        #                 print(key, value)
-        #         print("\n")
-        #     print("END PATH: -----------------------------------\n\n")
-
         searches: List[Dict] = []
 
         # for all paths, create diagram

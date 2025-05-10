@@ -108,11 +108,11 @@ class DataEditorState(rx.State):
     def handle_generate_table_foods(self):
         coalition_values = {
             "a": "10",  # polievka
-            "b": "0",  # ryža
+            "b": "0",  # ryza
             "c": "3",  # zemiaky
             "d": "3",  # schnitzel
-            "e": "0",  # čalamáda
-            "f": "10",  # kompót
+            "e": "0",  # calamada
+            "f": "10",  # kompot
 
             "ab": "60", "ac": "0", "ad": "0", "ae": "0", "af": "0",
             "bc": "3", "bd": "23", "be": "5", "bf": "20",
