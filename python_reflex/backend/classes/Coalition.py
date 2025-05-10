@@ -1,3 +1,10 @@
+"""
+Súbor: Coalition.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy Coalition, ktorá reprezentuje jednotlivé koalície agentov v systéme.
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, FrozenSet
 from python_reflex.backend.classes.Agent import Agent

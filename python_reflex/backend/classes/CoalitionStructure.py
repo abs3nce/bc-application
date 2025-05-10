@@ -1,3 +1,11 @@
+"""
+Súbor: CoalitionStructure.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy CoalitionStructure, ktorá reprezentuje koaličnú štruktúru systému. Koaličná štruktúra
+        je zložená z množiny koalícií, pričom každá koalícia je množinou agentov.
+"""
+
 from __future__ import annotations
 from typing import Set
 from python_reflex.backend.classes.Coalition import Coalition

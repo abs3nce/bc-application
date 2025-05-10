@@ -1,3 +1,11 @@
+"""
+Súbor: UtilityService.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy služieb UtilityService. Táto trieda obsahuje statické pomocné metódy, ktoré sú
+        určené na spracovanie dát a pomoc pri spracovaní vstupov.
+"""
+
 import string
 from itertools import combinations
 from typing import Generator

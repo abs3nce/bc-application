@@ -1,3 +1,11 @@
+"""
+Súbor: navbar.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Základný komponent, ktorý definuje navigačný panel aplikácie. Prebraný a prispôsobený z komponentovej dokumentácie
+        frameworku Reflex na: https://reflex.dev/docs/recipes/layout/navbar/
+"""
+
 import reflex as rx
 
 

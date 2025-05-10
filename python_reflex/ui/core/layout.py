@@ -1,3 +1,11 @@
+"""
+Súbor: layout.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Základný komponent užívateľského rozhrania, ktorý slúži ako obal pre všetky viditeľné komponenty. Zaobaluje
+        zvyšok rozhrania a navigačný panel.
+"""
+
 import reflex as rx
 
 from .navbar import navbar

@@ -1,3 +1,12 @@
+"""
+Súbor: IP.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia algoritmu Integer Partitioning (IP) pre nájdenie optimálnej koaličnej štruktúry.
+        Metóda run() zaháji výpočet a navracia optimálnu koaličnú štruktúru a jej hodnotu. Počas behu algoritmu sa
+        zaznamenávajú jednotlivé kroky do zoznamu steps, ktorý je neskôr použitý na vizualizáciu priebehu algoritmu.
+"""
+
 from __future__ import annotations
 from itertools import combinations
 

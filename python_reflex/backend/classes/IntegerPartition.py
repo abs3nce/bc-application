@@ -1,3 +1,12 @@
+"""
+Súbor: IntegerPartition.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy IntegerPartition, ktorá reprezentuje jednotlivé partície koalícií v systéme. Partícia
+        je daná veľkosťou "size" a obsahuje slovník koalícií a ich hodnôt. Koalície v nej obsiahnuté majú veľkosť
+        "size". V rámci vytvárania inštancie sa vypočítava maximálna hodnota a priemerná hodnota koalícií v partícii.
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, Set, Dict
 from python_reflex.backend.classes.Coalition import Coalition

@@ -1,4 +1,9 @@
-from statistics import variance
+"""
+Súbor: StepDPInitialSingletonCoalitions.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Trieda konkrétneho kroku, ktorý obsahuje metódu render na vykreslenie komponentov do užívateľského rozhrania.
+"""
 
 import reflex as rx
 
@@ -55,7 +60,7 @@ class StepDPInitialSingletonCoalitions(BaseStep):
                         rx.table.header(
                             rx.table.row(
                                 rx.table.column_header_cell(rx.markdown("Koalícia $C$")),
-                                rx.table.column_header_cell(rx.markdown("Vlastná hodnota podľa $v(C)$")),
+                                # rx.table.column_header_cell(rx.markdown("Vlastná hodnota podľa $v(C)$")),
                                 rx.table.column_header_cell(rx.markdown("$f(C)$")),
                                 rx.table.column_header_cell(rx.markdown("$t(C)$"))
                             )
@@ -65,24 +70,12 @@ class StepDPInitialSingletonCoalitions(BaseStep):
                                 iterable=self.data_table[:-1],
                                 render_fn=lambda item: rx.table.row(
                                     rx.table.cell(rx.markdown(item[0])),
-                                    rx.table.cell(
-                                        rx.foreach(
-                                            item[1],
-                                            lambda split: rx.markdown(split)
-                                        )
-                                    ),
                                     rx.table.cell(rx.markdown(item[2])),
                                     rx.table.cell(rx.markdown(item[3])),
                                 )
                             ),
                             rx.table.row(
                                 rx.table.cell(rx.markdown(self.data_table[-1][0])),
-                                rx.table.cell(
-                                    rx.foreach(
-                                        self.data_table[-1][1],
-                                        lambda split: rx.markdown(split)
-                                    )
-                                ),
                                 rx.table.cell(
                                     rx.box(
                                         rx.markdown(self.data_table[-1][2]),

@@ -1,3 +1,13 @@
+"""
+Súbor: Subspace.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy Subspace, ktorá reprezentuje podpriestor. Podpriestor je identifikovaný n-ticou čísel,
+        ktoré reprezentujú veľkosti jednotlivých koalícií v rámci štruktúr v tomto podpriestore. Podpriestor obsahuje
+        tabuľku týchto asociovaných partícií prístupných podľa ich veľkostí. Pre celý podpriestor sú pri vytvorení
+        inštancie vypočítané hodnoty UB^N_I a LB^N_I (upper bound a lower bound).
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, Tuple, Dict
 

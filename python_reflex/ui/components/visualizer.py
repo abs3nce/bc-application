@@ -1,3 +1,12 @@
+"""
+Súbor: visualizer.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Komponent, ktorý sa v rámci aplikácie stará o vizualizáciu jednotlivých krokov algoritmov. Jednotlivé kroky
+        sú zobrazené ako kolapsovateľné bloky s názvom a obsahom. Obsah krokov je definovaný v metódach render
+        konkrétnych triedach krokov.
+"""
+
 from typing import List
 
 import reflex as rx

@@ -1,3 +1,10 @@
+"""
+Súbor: Agent.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy Agent, ktorá reprezentuje jednotlivých agentov systému.
+"""
+
 class Agent:
     def __init__(self, id: str):
         self.id = id

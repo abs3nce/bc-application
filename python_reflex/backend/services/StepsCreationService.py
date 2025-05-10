@@ -1,3 +1,12 @@
+"""
+Súbor: StepsCreationService.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy služieb StepsCreationService. Táto trieda obsahuje statické pomocné metódy,
+        ktoré sú volané počas behu algoritmov DP a IP. Na konci jednotlivých metód sú vytvorené inštancie
+        tried konkrétnych krokov algoritmov, ktoré je možné následne vizualizovať.
+"""
+
 from __future__ import annotations
 
 import re

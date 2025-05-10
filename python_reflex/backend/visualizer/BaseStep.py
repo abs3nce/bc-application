@@ -1,3 +1,11 @@
+"""
+Súbor: BaseStep.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Základná trieda pre všetky konkrétne vizualizované kroky algoritmov. Táto trieda je používaná na vykreslenie
+        jednotlivých krokov vďaka delegácií vykreslovania na konkrétne implementácie krokov.
+"""
+
 import reflex as rx
 
 class BaseStep(rx.Base):

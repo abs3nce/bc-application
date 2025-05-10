@@ -1,3 +1,12 @@
+"""
+Súbor: ComputeContext.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy ComputeContext, ktorá slúži ako hlavný riadiaci člen pre výpočet algoritmov.
+        Inštancia tejto triedy je zodpovedná za vytvorenie inštancie algoritmu a jeho spustenie. Po ukončení
+        algoritmu obsahuje cez objekt samotného algoritmu jednotlivé vykonané kroky určené pre vizualizáciu.
+"""
+
 from typing import Literal
 
 from .classes.Agent import Agent

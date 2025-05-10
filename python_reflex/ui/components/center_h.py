@@ -1,3 +1,10 @@
+"""
+Súbor: center_h.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Pomocný komponent, ktorý zarovnáva obsah horizontálne na stred.
+"""
+
 import reflex as rx
 
 

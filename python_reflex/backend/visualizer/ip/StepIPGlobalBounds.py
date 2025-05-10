@@ -1,3 +1,10 @@
+"""
+Súbor: StepIPGlobalBounds.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Trieda konkrétneho kroku, ktorý obsahuje metódu render na vykreslenie komponentov do užívateľského rozhrania.
+"""
+
 from typing import Tuple, List
 
 import reflex as rx

@@ -1,3 +1,10 @@
+"""
+Súbor: calculator_page.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Stránka Kalkulačka, ktorá obsahuje komponenty pre zadávanie vstupov a vizualizáciu krokov algoritmov.
+"""
+
 import reflex as rx
 
 from python_reflex.ui.components.data_editor import data_editor

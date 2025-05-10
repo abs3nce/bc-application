@@ -1,3 +1,10 @@
+"""
+Súbor: sample_frostpunk_page.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Stránka konkrétneho príkladu 2
+"""
+
 import reflex as rx
 
 from python_reflex.ui.components.center_h import center_h

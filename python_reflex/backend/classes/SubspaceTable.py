@@ -1,3 +1,11 @@
+"""
+Súbor: SubspaceTable.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy SubspaceTable, ktorá reprezentuje tabuľku podpriestorov. Jednotlivé podpriestory
+        sú prístupné v slovníku podľa n-tíc, ktoré podpriestory identifikujú.
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, Tuple, Dict
 from python_reflex.backend.classes.Subspace import Subspace

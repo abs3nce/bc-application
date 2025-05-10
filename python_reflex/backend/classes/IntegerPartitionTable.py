@@ -1,3 +1,11 @@
+"""
+Súbor: IntegerPartitionTable.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia triedy IntegerPartitionTable, ktorá reprezentuje tabuľku partícií. Jednotlivé partície rôznych
+        veľkostí sú prístupné v slovníku, kde kľúčom je veľkosť partície a hodnotou je inštancia triedy IntegerPartition.
+"""
+
 from __future__ import annotations
 from typing import TYPE_CHECKING, Dict
 from python_reflex.backend.classes.IntegerPartition import IntegerPartition

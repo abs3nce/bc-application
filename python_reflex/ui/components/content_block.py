@@ -1,3 +1,10 @@
+"""
+Súbor: content_block.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Pomocný komponent, ktorý zabaľuje obsah do bloku s pozadím a okrajmi.
+"""
+
 import reflex as rx
 
 

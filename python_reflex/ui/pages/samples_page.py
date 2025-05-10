@@ -1,3 +1,10 @@
+"""
+Súbor: samples_page.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Stránka, ktorá obsahuje prelinkovanie na jednotlivé príklady dostupné v aplikácii.
+"""
+
 import reflex as rx
 
 from python_reflex.ui.components.content_block import content_block

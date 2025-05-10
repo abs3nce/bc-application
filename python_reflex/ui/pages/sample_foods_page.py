@@ -1,3 +1,10 @@
+"""
+Súbor: sample_foods_page.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Stránka konkrétneho príkladu 3
+"""
+
 import reflex as rx
 
 from python_reflex.ui.components.content_block import content_block

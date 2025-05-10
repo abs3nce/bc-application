@@ -1,3 +1,10 @@
+"""
+Súbor: index_page.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Úvodná stránka aplikácie, ktorá obsahuje základný rozcestník pre študentov.
+"""
+
 import reflex as rx
 
 from python_reflex.ui.core.layout import default_layout

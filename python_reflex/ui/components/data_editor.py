@@ -1,3 +1,11 @@
+"""
+Súbor: data_editor.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Komponent, ktorý sa v rámci aplikácie stará o spracovanie vstupov študenta. Definuje užívateľské rozhranie a
+        jednotlivé vstupné prvky, s ktorými užívateľ interaguje. Tiež obsahuje metódy na spracovanie týchto vstupov.
+"""
+
 from enum import Enum
 from typing import Literal
 

@@ -1,3 +1,12 @@
+"""
+Súbor: DP.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Implementácia algoritmu Dynamic Programming (DP) pre nájdenie optimálnej koaličnej štruktúry.
+        Metóda run() zaháji výpočet a navracia optimálnu koaličnú štruktúru a jej hodnotu. Počas behu algoritmu sa
+        zaznamenávajú jednotlivé kroky do zoznamu steps, ktorý je neskôr použitý na vizualizáciu priebehu algoritmu.
+"""
+
 from itertools import combinations
 
 from python_reflex.backend.ComputeContext import Algorithm

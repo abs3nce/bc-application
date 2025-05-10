@@ -1,3 +1,11 @@
+"""
+Súbor: Algorithm.py
+Autor: Jakub Vodrážka (xvodra01)
+Popis:
+        Abstraktná trieda pre jednotlivé implementácie algoritmov. Definuje základné metódy a atribúty, ktoré musia byť
+        implementované v každom konkrétnom algoritme.
+"""
+
 from abc import abstractmethod
 
 from python_reflex.backend.classes import Agent
