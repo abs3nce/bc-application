@@ -1,2 +1,2 @@
 graphviz==0.20.3
-reflex==0.6.8
+reflex==0.7.9
