@@ -1,9 +1,13 @@
 # Demonštrácia pokročilých algoritmov pre tvorbu multiagentných koalícií
 - Bakalárska práca
 - Autor: Jakub Vodrážka
-- Vedúci práce: doc. Ing. František Zboril PhD.
+- Vedúci práce: doc. Ing. František Zbořil PhD.
 
 ## Návod na inštaláciu a spustenie:
+
+Testované na `Linux Mint 22.1` a `Linux EndeavourOS Gallileo`
+
+
 ### Nutné balíčky:
 
 1. `Python 3.12.3`
