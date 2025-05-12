@@ -260,7 +260,7 @@ Možné rozdelenia aktuálne spracovávanej koalície na 2 časti:
 
         if consideration_result[0]:
             # split
-            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(consideration_result[1])}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$. To znamená, že priechod cez koalície v rámci koaličnej štruktúry sa bude po dokončení tohoto cyklu (krok {step}) opakovať (v kroku {step + 1})."
+            resolution = f"V tabulke $t$ bol nájdený záznam o rozdelení koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(consideration_result[1])}$. Teda nová koaličná štruktúra je ${StepCreationService.parse_to_math_str(new_coalition_structure)}$. To znamená, že prechod cez koalície v rámci koaličnej štruktúry sa bude po dokončení tohoto cyklu (krok {step}) opakovať (v kroku {step + 1})."
         else:
             # keep
             resolution = f"V tabulke $t$ bol nájdený záznam o ponechaní koalície: $t({StepCreationService.parse_to_math_str(current_coalition)}) = {StepCreationService.parse_to_math_str(current_coalition, extra_brackets=True)}$. Preto zostáva koaličná štruktúra ${StepCreationService.parse_to_math_str(new_coalition_structure)}$ nedotknutá"
@@ -803,7 +803,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                 dot):
             for index, size in enumerate(subspace_sizes):
                 with dot.subgraph(name=f"cluster_{size}_{index}") as subgraph:
-                    subgraph.attr(label=f"Koalície veľkosti {size}")
+                    subgraph.attr(label=f"Partícia koalícií veľkosti {size}")
                     for coalition in size_coalitions_map[size]:
                         subgraph.node(coalition_to_graph_id(coalition, index),
                                       coalition_to_graph_label(coalition))
@@ -909,7 +909,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                                              depth + 1)
 
             if "deeper_search" in search_data and isinstance(search_data["deeper_search"], dict):
-                get_unique_paths_dfs(search_data["deeper_search"], [], None, None, 0)
+                get_unique_paths_dfs(search_data["deeper_search"], [], None, None, "")
 
             return unique_paths
 
@@ -978,10 +978,10 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                             # create prune node in next cluster
                             prune_node_id = f"prune_{from_coalition_id}"
                             with diagram.subgraph(name=f"cluster_{next_size}_{next_depth}") as subgraph:
-                                subgraph.attr(label=f"Koalície veľkosti {next_size}")
+                                subgraph.attr(label=f"Partícia koalícií veľkosti {next_size}")
                                 subgraph.node(
                                     prune_node_id,
-                                    f"Predčasné ukončenie priechodu\nNepokračuje sa do koalícií veľkosti {next_size}"
+                                    f"Predčasné ukončenie prechodu:\nNepokračuje sa do koalícií veľkosti {next_size}"
                                 )
                                 diagram.edge(from_coalition_id, prune_node_id,
                                              label=description["label"].replace("::", "\n"))
@@ -993,7 +993,7 @@ V grafe nižšie sú tieto podpriestory označené červenou farbou.
                         prune_node_id = "prune"
                         diagram.node(
                             prune_node_id,
-                            f"Koniec priechodu\nZostavená koaličná štruktúra\ns prinízkou hodnotou"
+                            f"Koniec prechodu:\nZostavená koaličná štruktúra\ns prinízkou hodnotou"
                         )
                         diagram.edge(from_coalition_id, prune_node_id, label=description["label"].replace("::", "\n"))
 
@@ -1081,7 +1081,7 @@ Po zostavení celej koaličnej štruktúry ${resulting_coalition_structure}$ o h
 # Priechod ${path_index + 1}$
 Prehľadávanie podpriestoru $\Pi^N_{subspace_sizes_index_str}$ prebiehalo následovne: {coalition_node_path_to_str(coalitions)}
 
-Pre každú pridanú koalíciu do koaličnej štruktúry v rámci tohoto priechodu bola overovaná podmienka minimálnej hodnoty koaličnej štruktúry:
+Pre každú pridanú koalíciu do koaličnej štruktúry v rámci tohoto prechodu bola overovaná podmienka minimálnej hodnoty koaličnej štruktúry:
 
 ${r"\sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} < V(CS^{**}) \rightarrow \sum_{j=1}^d v(C_j) + \sum_{j=d+i}^{|I|} Max_{i_j} \lt"} {interpret_possible_inf_value(path[-1]["description"]["current_lower_bound"])}$
 
