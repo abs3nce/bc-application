@@ -5,7 +5,7 @@
 
 ## Návod na inštaláciu a spustenie:
 
-Testované na `Linux Mint 22.1` a `Linux EndeavourOS Gallileo`
+Testované na `Linux Mint 22.1`, `Linux EndeavourOS Gallileo` a Fedora Linux 43 (Workstation Edition)
 
 
 ### Nutné balíčky:
@@ -15,25 +15,14 @@ Testované na `Linux Mint 22.1` a `Linux EndeavourOS Gallileo`
 3. `Graphviz 2.43.0`
  
 ### Postup inštalácie:
-1. Vytvorenie virtuálneho prostredia v koreňovom adresári:
-```bash
-python3 -m venv .venv
+
 ```
-2. Aktivácia virtuálneho prostredia:
-```bash
-# Windows
-.venv\Scripts\activate
-# Linux
+uv venv -p 3.12 .venv
 source .venv/bin/activate
-```
-3. Inštalácia potrebných balíčkov v rámci virtuálneho prostredia:
-```bash
-pip install -r requirements.txt
-```
-4. Spustenie aplikácie:
-```bash
+uv pip install -r requirements.txt
 reflex run
 ```
+
 5. Rozhranie aplikácie je možné navštíviť v prehliadači na adrese
 `localhost:3000`
 
